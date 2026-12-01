@@ -1,0 +1,51 @@
+:root {
+  --ink: #17293a;
+  --blue: #1d5d86;
+  --line: #b9cad6;
+  --page: #eef3f6;
+  --paper: #ffffff;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic Medium", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 16px;
+  line-height: 1.85;
+}
+.legal {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 5rem;
+  background: var(--paper);
+  border-left: 1px solid var(--line);
+  border-right: 1px solid var(--line);
+  min-height: 100vh;
+}
+.back { margin: 0 0 2rem; font-size: 0.875rem; }
+a { color: var(--blue); text-underline-offset: 0.2em; }
+a:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+h1 {
+  margin: 0 0 0.75rem;
+  font-size: 1.75rem;
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+.meta { margin: 0; font-size: 0.875rem; color: #4a6072; font-variant-numeric: tabular-nums; }
+h2 {
+  margin: 2.5rem 0 0.5rem;
+  padding-top: 0.75rem;
+  border-top: 2px solid var(--ink);
+  font-size: 1.0625rem;
+  line-height: 1.5;
+}
+p { margin: 0.5rem 0; }
+ol, ul { margin: 0.5rem 0; padding-left: 1.75rem; }
+li { margin: 0.3rem 0; }
+@media print {
+  body { background: #fff; font-size: 10.5pt; }
+  .legal { border: 0; max-width: none; padding: 0; }
+  .back { display: none; }
+}

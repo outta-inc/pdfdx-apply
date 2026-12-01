@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PDF_DX 利用申込書</title>
+<link rel="icon" href="data:,">
+<style>
+:root {
+  --ink: #17293a;
+  --sub: #4a6072;
+  --blue: #1d5d86;
+  --line: #b9cad6;
+  --tint: #e9f5fa;      /* 元の申込書（Excel）の入力欄と同じ色 */
+  --tint-edge: #8fb3c7;
+  --page: #eef3f6;
+  --paper: #ffffff;
+  --seal: #c2372e;
+  --error: #9e1c14;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  color: var(--ink);
+  background-color: var(--page);
+  background-image:
+    linear-gradient(rgba(29, 93, 134, 0.07) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(29, 93, 134, 0.07) 1px, transparent 1px);
+  background-size: 20px 20px;
+  font-family: "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic Medium", "Yu Gothic", "Noto Sans JP", Meiryo, sans-serif;
+  font-size: 16px;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+[hidden] { display: none !important; }
+a { color: var(--blue); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+
+.page {
+  max-width: 54rem;
+  margin: 0 auto;
+  padding: 1.5rem 1.25rem 5rem;
+}
+.paper {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  padding: 2rem;
+}
+
+/* ── 進行状況 ── */
+.steps {
+  display: flex;
+  gap: 1.75rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+  font-size: 0.875rem;
+  color: var(--sub);
+}
+.steps li { counter-increment: step; padding-bottom: 0.25rem; border-bottom: 3px solid transparent; }
+.steps li::before { content: counter(step) "　"; }
+.steps li[aria-current="step"] { color: var(--ink); font-weight: 700; border-bottom-color: var(--ink); }
+
+/* ── 表題欄 ── */
+.titleblock {
+  display: grid;
+  grid-template-columns: 1fr 15rem;
+  border: 2px solid var(--ink);
+}
+.titleblock .tb-title { grid-row: span 2; padding: 1.5rem 1.5rem 1.25rem; border-right: 2px solid var(--ink); }
+.titleblock h1 {
+  margin: 0 0 0.75rem;
+  font-size: clamp(1.75rem, 5vw, 2.5rem);
+  line-height: 1.25;
+  letter-spacing: 0.04em;
+}
+.titleblock .tb-title p { margin: 0; font-size: 0.9375rem; }
+.tb-cell { padding: 0.6rem 0.75rem 0.75rem; }
+.tb-cell + .tb-cell { border-top: 1px solid var(--ink); }
+.tb-cell label { display: block; font-size: 0.8125rem; font-weight: 700; margin-bottom: 0.25rem; }
+
+.lead { margin: 1.25rem 0 0; font-size: 0.875rem; color: var(--sub); }
+.lead .swatch {
+  display: inline-block; width: 1.4em; height: 0.9em; vertical-align: -0.05em;
+  background: var(--tint); border: 1px solid var(--tint-edge);
+}
+
+/* ── 区分と行 ── */
+.group { margin-top: 2.5rem; }
+.group > h2 {
+  margin: 0;
+  padding: 0.6rem 0;
+  border-top: 2px solid var(--ink);
+  border-bottom: 1px solid var(--ink);
+  font-size: 1.125rem;
+  letter-spacing: 0.06em;
+}
+.row {
+  display: grid;
+  grid-template-columns: 17rem 1fr;
+  gap: 0.25rem 1.25rem;
+  align-items: start;
+  padding: 0.8rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.row > label, .row > .label { font-weight: 700; font-size: 0.9375rem; padding-top: 0.45rem; }
+.optional { display: inline-block; white-space: nowrap; margin-left: 0.5em; font-size: 0.75rem; font-weight: 400; color: var(--sub); border: 1px solid var(--line); padding: 0 0.4em; }
+.fixed { padding-top: 0.45rem; }
+.hint { margin: 0.3rem 0 0; font-size: 0.8125rem; color: var(--sub); }
+
+input[type="text"], input[type="email"], input[type="number"], input[type="date"], input[type="month"], textarea {
+  width: 100%;
+  min-height: 2.75rem;
+  padding: 0.5rem 0.65rem;
+  font: inherit;
+  color: var(--ink);
+  background: var(--tint);
+  border: 1px solid var(--tint-edge);
+  border-radius: 2px;
+}
+textarea { resize: vertical; line-height: 1.6; }
+input:focus-visible, textarea:focus-visible { background: #fff; }
+.narrow { max-width: 13rem; }
+.unit { display: flex; align-items: center; gap: 0.5rem; }
+.unit input { max-width: 10rem; text-align: right; }
+.calc { font-size: 1.25rem; font-weight: 700; padding-top: 0.25rem; }
+.calc.is-empty { font-size: 0.875rem; font-weight: 400; color: var(--sub); padding-top: 0.55rem; }
+
+[aria-invalid="true"] { border-color: var(--error) !important; border-width: 2px !important; }
+.err { margin: 0.3rem 0 0; font-size: 0.8125rem; font-weight: 700; color: var(--error); }
+.summary {
+  margin: 1.25rem 0 0;
+  padding: 0.75rem 1rem;
+  border: 2px solid var(--error);
+  color: var(--error);
+  font-weight: 700;
+  font-size: 0.9375rem;
+}
+
+/* ── 同意・表明（印） ── */
+.consent-note { margin: 0.9rem 0 0; font-size: 0.875rem; color: var(--sub); }
+.consent {
+  display: grid;
+  grid-template-columns: 1fr 21rem;
+  gap: 0.5rem 1.5rem;
+  align-items: center;
+  padding: 1rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.consent .doc { font-weight: 700; }
+.consent .links { margin: 0.2rem 0 0; font-size: 0.875rem; }
+.consent .links a + a { margin-left: 1.25em; }
+.seal { display: flex; align-items: center; gap: 0.9rem; cursor: pointer; font-weight: 700; }
+.seal input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.seal-box {
+  flex: none;
+  width: 4rem; height: 4rem;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border: 1.5px dashed var(--tint-edge);
+  background: var(--tint);
+  color: var(--tint-edge);
+  font-size: 0.8125rem;
+  font-weight: 400;
+}
+.seal-box::before { content: "印"; }
+.seal input:focus-visible + .seal-box { outline: 3px solid var(--blue); outline-offset: 3px; }
+.seal input:checked + .seal-box, .stamp {
+  border: 2.5px solid var(--seal);
+  outline-offset: 3px;
+  background: transparent;
+  color: var(--seal);
+  font-size: 1.0625rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  transform: rotate(-9deg);
+  box-shadow: inset 0 0 0 2px #fff, inset 0 0 0 3px var(--seal);
+}
+.seal input:checked + .seal-box::before { content: attr(data-mark); }
+.seal input:checked + .seal-box { animation: press 0.16s ease-out; }
+.seal input[aria-invalid="true"] + .seal-box { border: 2px solid var(--error); }
+@keyframes press { from { transform: rotate(-9deg) scale(1.35); opacity: 0.4; } to { transform: rotate(-9deg) scale(1); opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .seal input:checked + .seal-box { animation: none; } }
+.consent .err { grid-column: 1 / -1; margin: 0; }
+
+/* ── 操作 ── */
+.actions { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: flex-end; margin-top: 2rem; }
+button {
+  min-height: 3rem;
+  padding: 0.6rem 1.5rem;
+  font: inherit;
+  font-weight: 700;
+  border-radius: 2px;
+  cursor: pointer;
+}
+.primary { color: #fff; background: var(--ink); border: 2px solid var(--ink); }
+.primary:hover { background: var(--blue); border-color: var(--blue); }
+.secondary { color: var(--ink); background: #fff; border: 2px solid var(--ink); }
+button[disabled] { opacity: 0.55; cursor: progress; }
+.hp { position: absolute; left: -9999px; }
+
+/* ── 確認・完了 ── */
+.notice { margin: 0 0 1.5rem; }
+.notice h2 { margin: 0 0 0.4rem; font-size: 1.375rem; line-height: 1.4; }
+.notice p { margin: 0.25rem 0; }
+.receipt { font-size: 1.125rem; font-weight: 700; }
+.sheet h1 { margin: 0; font-size: 1.5rem; letter-spacing: 0.04em; }
+.sheet .to { margin: 0.4rem 0 1.25rem; font-size: 0.9375rem; }
+.sheet table { width: 100%; border-collapse: collapse; border-top: 2px solid var(--ink); border-bottom: 2px solid var(--ink); }
+.sheet th, .sheet td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; font-size: 0.9375rem; }
+.sheet th { width: 42%; font-weight: 700; }
+.sheet td { white-space: pre-wrap; overflow-wrap: anywhere; }
+.sheet tr.sec th { background: var(--tint); border-bottom: 1px solid var(--ink); border-top: 1px solid var(--ink); letter-spacing: 0.06em; }
+.sheet td.stamped { position: relative; padding-right: 4rem; }
+.stamp {
+  position: absolute; right: 0.6rem; top: 50%;
+  width: 2.6rem; height: 2.6rem; margin-top: -1.3rem;
+  display: grid; place-items: center;
+  border-radius: 50%;
+  border-width: 2px;
+  font-size: 0.75rem;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+body[data-state="form"] .only-confirm, body[data-state="form"] .only-done, body[data-state="form"] .sheet-wrap,
+body[data-state="confirm"] #form, body[data-state="confirm"] .only-done,
+body[data-state="done"] #form, body[data-state="done"] .only-confirm { display: none; }
+
+@media (max-width: 720px) {
+  .paper { padding: 1.25rem 1rem; }
+  .titleblock { grid-template-columns: 1fr; }
+  .titleblock .tb-title { border-right: 0; border-bottom: 2px solid var(--ink); padding: 1.1rem 1rem; }
+  .row { grid-template-columns: 1fr; padding: 0.75rem 0; }
+  .row > label, .row > .label { padding-top: 0; }
+  .fixed { padding-top: 0; }
+  .consent { grid-template-columns: 1fr; }
+  .steps { gap: 1.1rem; }
+  .actions button { flex: 1 1 100%; }
+  .sheet th, .sheet td { display: block; width: 100%; }
+  .sheet th { border-bottom: 0; padding-bottom: 0; font-size: 0.8125rem; color: var(--sub); }
+  .sheet tr.sec th { padding-bottom: 0.55rem; font-size: 0.9375rem; color: var(--ink); }
+}
+
+@media print {
+  @page { size: A4; margin: 14mm; }
+  body { background: #fff; font-size: 10pt; }
+  .page { max-width: none; padding: 0; }
+  .paper { border: 0; padding: 0; }
+  .no-print, #form { display: none !important; }
+  .sheet-wrap { display: block !important; }
+  .sheet tr { break-inside: avoid; }
+  .sheet h1 { font-size: 16pt; }
+  .sheet .to { margin-bottom: 4mm; font-size: 9.5pt; }
+  .sheet th, .sheet td { padding: 1.2mm 2.5mm; font-size: 9.5pt; line-height: 1.45; }
+  .stamp { width: 9mm; height: 9mm; margin-top: -4.5mm; font-size: 6.5pt; }
+  .sheet tr.sec th { background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .stamp { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body data-state="form">
+<div class="page">
+
+  <ol class="steps no-print" id="steps" aria-label="申込の進み具合">
+    <li aria-current="step">入力</li>
+    <li>確認</li>
+    <li id="step3">送信完了</li>
+  </ol>
+
+  <main class="paper">
+
+    <!-- ══ 入力 ══ -->
+    <form id="form" novalidate>
+      <header class="titleblock">
+        <div class="tb-title">
+          <h1>PDF_DX 利用申込書</h1>
+          <p>株式会社Thinple 御中　下記の内容でサービスの利用を申し込みます。</p>
+        </div>
+        <div class="tb-cell">
+          <label for="apply_date">申込日</label>
+          <input type="date" id="apply_date" name="apply_date" required>
+          <p class="err" id="apply_date-err" hidden></p>
+        </div>
+        <div class="tb-cell">
+          <label for="quote_no">対象見積番号</label>
+          <input type="text" id="quote_no" name="quote_no" required autocomplete="off">
+          <p class="err" id="quote_no-err" hidden></p>
+        </div>
+      </header>
+
+      <p class="lead"><span class="swatch" aria-hidden="true"></span> 色付きの欄をご記入ください。「任意」の表示がない欄はすべて必須です。</p>
+      <div class="summary" id="summary" role="alert" tabindex="-1" hidden></div>
+
+      <section class="group" aria-labelledby="g1">
+        <h2 id="g1">お申込者</h2>
+        <div class="row">
+          <label for="company">契約法人名</label>
+          <div><input type="text" id="company" name="company" required autocomplete="organization">
+            <p class="err" id="company-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="address">所在地</label>
+          <div><textarea id="address" name="address" rows="2" required autocomplete="street-address"></textarea>
+            <p class="err" id="address-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="representative">代表者または申込責任者（役職・氏名）</label>
+          <div><input type="text" id="representative" name="representative" required>
+            <p class="err" id="representative-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="contact_person">連絡担当者（部署・氏名）</label>
+          <div><input type="text" id="contact_person" name="contact_person" required>
+            <p class="err" id="contact_person-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="contact_email">連絡用メールアドレス</label>
+          <div><input type="email" id="contact_email" name="contact_email" required autocomplete="email" inputmode="email">
+            <p class="err" id="contact_email-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="billing_to">請求先（法人名・部署・担当者）</label>
+          <div><input type="text" id="billing_to" name="billing_to" required>
+            <p class="err" id="billing_to-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="billing_email">請求先メールアドレス</label>
+          <div><input type="email" id="billing_email" name="billing_email" required inputmode="email">
+            <p class="err" id="billing_email-err" hidden></p></div>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="g2">
+        <h2 id="g2">ご契約内容</h2>
+        <div class="row">
+          <div class="label">プラン</div>
+          <div class="fixed" id="plan"></div>
+        </div>
+        <div class="row">
+          <label for="accounts">契約アカウント数</label>
+          <div><div class="unit"><input type="number" id="accounts" name="accounts" required min="1" step="1" inputmode="numeric"><span>アカウント</span></div>
+            <p class="err" id="accounts-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="unit_price">合意済み月額単価（税抜）</label>
+          <div><div class="unit"><input type="number" id="unit_price" name="unit_price" required min="0" step="1" inputmode="numeric"><span>円</span></div>
+            <p class="hint">対象見積に記載の、1アカウントあたりの月額単価をご記入ください。</p>
+            <p class="err" id="unit_price-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <div class="label">月額利用料（税抜）</div>
+          <div><output class="calc is-empty" id="monthly" for="accounts unit_price" aria-live="polite">アカウント数と単価を入力すると自動で計算します</output></div>
+        </div>
+        <div class="row">
+          <label for="start_date">利用開始希望日</label>
+          <div><input class="narrow" type="date" id="start_date" name="start_date" required>
+            <p class="err" id="start_date-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="billing_start">課金開始日</label>
+          <div><input class="narrow" type="date" id="billing_start" name="billing_start" required>
+            <p class="err" id="billing_start-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="first_billing_month">初回請求対象月</label>
+          <div><input class="narrow" type="month" id="first_billing_month" name="first_billing_month" required placeholder="2027-01">
+            <p class="err" id="first_billing_month-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="first_due">初回支払期限（合意日付）</label>
+          <div><input class="narrow" type="date" id="first_due" name="first_due" required>
+            <p class="err" id="first_due-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <div class="label">支払方法・通常の月次条件</div>
+          <div class="fixed" id="payment"></div>
+        </div>
+        <div class="row">
+          <label for="special">個別役務・特約（対象見積に準拠）<span class="optional">任意</span></label>
+          <div><textarea id="special" name="special" rows="3"></textarea></div>
+        </div>
+      </section>
+
+      <section class="group" aria-labelledby="g3">
+        <h2 id="g3">規約への同意・表明</h2>
+        <p class="consent-note">申込責任者が各文書を確認し、該当欄を選択または記入してください。</p>
+
+        <div class="consent">
+          <div>
+            <div class="doc" id="terms_version"></div>
+            <p class="links"><a href="terms.html" target="_blank" rel="noopener">本文を読む（別タブ）</a><a href="pdf/terms_20261004.pdf" target="_blank" rel="noopener">PDF版</a></p>
+          </div>
+          <label class="seal">
+            <input type="checkbox" id="agree_terms" name="agree_terms" required>
+            <span class="seal-box" data-mark="同意" aria-hidden="true"></span>
+            <span>利用規約に同意します</span>
+          </label>
+          <p class="err" id="agree_terms-err" hidden></p>
+        </div>
+
+        <div class="consent">
+          <div>
+            <div class="doc" id="privacy_version"></div>
+            <p class="links"><a href="privacy.html" target="_blank" rel="noopener">本文を読む（別タブ）</a><a href="pdf/privacy_20261115.pdf" target="_blank" rel="noopener">PDF版</a></p>
+          </div>
+          <label class="seal">
+            <input type="checkbox" id="agree_privacy" name="agree_privacy" required>
+            <span class="seal-box" data-mark="同意" aria-hidden="true"></span>
+            <span>プライバシーポリシーに同意します</span>
+          </label>
+          <p class="err" id="agree_privacy-err" hidden></p>
+        </div>
+
+        <div class="consent">
+          <div class="doc">当社が反社会的勢力に該当しないことを表明します。</div>
+          <label class="seal">
+            <input type="checkbox" id="declare_antisocial" name="declare_antisocial" required>
+            <span class="seal-box" data-mark="表明" aria-hidden="true"></span>
+            <span>上記を表明します</span>
+          </label>
+          <p class="err" id="declare_antisocial-err" hidden></p>
+        </div>
+
+        <div class="row">
+          <label for="signer">表明・同意者氏名</label>
+          <div><input type="text" id="signer" name="signer" required autocomplete="name">
+            <p class="err" id="signer-err" hidden></p></div>
+        </div>
+        <div class="row">
+          <label for="consent_date">表明・同意日</label>
+          <div><input class="narrow" type="date" id="consent_date" name="consent_date" required>
+            <p class="err" id="consent_date-err" hidden></p></div>
+        </div>
+      </section>
+
+      <div class="hp" aria-hidden="true">
+        <label for="website">この欄は空のままにしてください</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="actions">
+        <button type="submit" class="primary">入力内容を確認する</button>
+      </div>
+    </form>
+
+    <!-- ══ 確認 ══ -->
+    <div class="notice only-confirm no-print" id="confirm-notice" tabindex="-1">
+      <h2>入力内容をご確認ください</h2>
+      <p id="confirm-text"></p>
+    </div>
+
+    <!-- ══ 完了 ══ -->
+    <div class="notice only-done no-print" id="done-notice" tabindex="-1">
+      <h2>お申し込みを受け付けました</h2>
+      <p class="receipt" id="receipt" hidden></p>
+      <p>内容を確認のうえ、連絡担当者さま宛てに当社よりご連絡します。下の申込内容は、控えとしてPDFに保存できます。</p>
+    </div>
+
+    <div class="sheet-wrap">
+      <div class="sheet" id="sheet"></div>
+    </div>
+
+    <div class="summary only-confirm no-print" id="send-error" role="alert" hidden></div>
+
+    <div class="actions only-confirm no-print">
+      <button type="button" class="secondary" id="back">入力に戻る</button>
+      <button type="button" class="primary" id="send"></button>
+    </div>
+    <div class="actions only-done no-print">
+      <button type="button" class="primary" id="save-copy">控えをPDFに保存する</button>
+    </div>
+
+  </main>
+</div>
+
+<script src="config.js"></script>
+<script>
+(function () {
+  'use strict';
+  var CONFIG = window.APPLY_CONFIG || {};
+  var hasEndpoint = !!CONFIG.endpoint;
+  var $ = function (id) { return document.getElementById(id); };
+  var form = $('form');
+
+  // 固定表示
+  $('plan').textContent = CONFIG.plan;
+  $('payment').textContent = CONFIG.payment;
+  $('terms_version').textContent = CONFIG.termsVersion;
+  $('privacy_version').textContent = CONFIG.privacyVersion;
+
+  // 送信先が未設定のときは「PDFに保存して送る」運用にする
+  var SEND_LABEL = hasEndpoint ? 'この内容で申し込む' : '申込書をPDFに保存する';
+  $('send').textContent = SEND_LABEL;
+  if (!hasEndpoint) $('step3').textContent = 'PDF保存';
+  $('confirm-text').textContent = hasEndpoint
+    ? '誤りがなければ「この内容で申し込む」を押してください。'
+    : '誤りがなければ「申込書をPDFに保存する」を押し、保存したPDFを' +
+      (CONFIG.mailTo ? ' ' + CONFIG.mailTo + ' 宛てに' : '当社担当者宛てに') + 'メールでお送りください。';
+
+  // 今日の日付を初期値にする
+  var now = new Date();
+  var today = now.getFullYear() + '-' + String(now.getMonth() + 1).padStart(2, '0') + '-' + String(now.getDate()).padStart(2, '0');
+  $('apply_date').value = today;
+  $('consent_date').value = today;
+
+  // ── 表示用の整形 ──
+  function fmtDate(v) { return v ? v.replace(/-/g, '/') : ''; }
+  function fmtYen(n) { return Number(n).toLocaleString('ja-JP') + ' 円'; }
+  function val(id) { return $(id).value.trim(); }
+  function intOf(id) {
+    var s = val(id);
+    return /^\d+$/.test(s) ? parseInt(s, 10) : null;
+  }
+  function monthly() {
+    var a = intOf('accounts'), p = intOf('unit_price');
+    return (a !== null && p !== null && a >= 1) ? a * p : null;
+  }
+
+  // ── 月額利用料の自動計算 ──
+  function updateMonthly() {
+    var m = monthly(), out = $('monthly');
+    if (m === null) {
+      out.textContent = 'アカウント数と単価を入力すると自動で計算します';
+      out.classList.add('is-empty');
+    } else {
+      out.textContent = fmtYen(m);
+      out.classList.remove('is-empty');
+    }
+  }
+  $('accounts').addEventListener('input', updateMonthly);
+  $('unit_price').addEventListener('input', updateMonthly);
+
+  // ── 入力チェック ──
+  var CHECKS = [
+    ['apply_date', '申込日', 'date'],
+    ['quote_no', '対象見積番号', 'text'],
+    ['company', '契約法人名', 'text'],
+    ['address', '所在地', 'text'],
+    ['representative', '代表者または申込責任者（役職・氏名）', 'text'],
+    ['contact_person', '連絡担当者（部署・氏名）', 'text'],
+    ['contact_email', '連絡用メールアドレス', 'email'],
+    ['billing_to', '請求先（法人名・部署・担当者）', 'text'],
+    ['billing_email', '請求先メールアドレス', 'email'],
+    ['accounts', '契約アカウント数', 'count'],
+    ['unit_price', '合意済み月額単価（税抜）', 'price'],
+    ['start_date', '利用開始希望日', 'date'],
+    ['billing_start', '課金開始日', 'date'],
+    ['first_billing_month', '初回請求対象月', 'month'],
+    ['first_due', '初回支払期限（合意日付）', 'date'],
+    ['agree_terms', '利用規約への同意', 'check'],
+    ['agree_privacy', 'プライバシーポリシーへの同意', 'check'],
+    ['declare_antisocial', '反社会的勢力に該当しないことの表明', 'check'],
+    ['signer', '表明・同意者氏名', 'text'],
+    ['consent_date', '表明・同意日', 'date']
+  ];
+
+  function problem(id, label, kind) {
+    var el = $(id), v = el.value.trim();
+    if (kind === 'check') return el.checked ? '' : '内容を確認のうえ、チェックを入れてください。';
+    if (kind === 'count') {
+      if (!v) return label + 'を入力してください。';
+      return (/^\d+$/.test(v) && parseInt(v, 10) >= 1) ? '' : '1以上の整数で入力してください。';
+    }
+    if (kind === 'price') {
+      if (!v) return label + 'を入力してください。';
+      return /^\d+$/.test(v) ? '' : '円単位の整数で入力してください（カンマや小数点は不要です）。';
+    }
+    if (kind === 'date') {
+      if (!v) return el.validity.badInput ? '日付を最後まで入力してください。' : label + 'を入力してください。';
+      return /^\d{4}-\d{2}-\d{2}$/.test(v) ? '' : '日付の形式を確認してください。';
+    }
+    if (kind === 'month') {
+      if (!v) return el.validity.badInput ? '年と月を最後まで入力してください。' : label + 'を入力してください。';
+      return /^\d{4}-(0[1-9]|1[0-2])$/.test(v) ? '' : '「2027-01」のように年と月を入力してください。';
+    }
+    if (!v) return label + 'を入力してください。';
+    if (kind === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) {
+      return 'メールアドレスの形式を確認してください（例：name@example.co.jp）。';
+    }
+    return '';
+  }
+
+  function show(id, msg) {
+    var el = $(id), err = $(id + '-err');
+    if (msg) {
+      el.setAttribute('aria-invalid', 'true');
+      el.setAttribute('aria-describedby', id + '-err');
+      err.textContent = msg; err.hidden = false;
+    } else {
+      el.removeAttribute('aria-invalid');
+      el.removeAttribute('aria-describedby');
+      err.textContent = ''; err.hidden = true;
+    }
+  }
+
+  function validate() {
+    var first = null, count = 0;
+    CHECKS.forEach(function (c) {
+      var msg = problem(c[0], c[1], c[2]);
+      show(c[0], msg);
+      if (msg) { count++; if (!first) first = $(c[0]); }
+    });
+    summarize(count);
+    if (first) {
+      first.focus();
+      first.scrollIntoView({ block: 'center' });
+    }
+    return count === 0;
+  }
+
+  function summarize(count) {
+    var s = $('summary');
+    s.hidden = count === 0;
+    s.textContent = count
+      ? '入力が必要な欄、または修正が必要な欄が ' + count + ' 件あります。赤字の案内をご確認ください。'
+      : '';
+  }
+
+  // 入力し直した欄は、その場でエラー表示を消す
+  CHECKS.forEach(function (c) {
+    var el = $(c[0]);
+    el.addEventListener(c[2] === 'check' ? 'change' : 'input', function () {
+      if (el.getAttribute('aria-invalid') && !problem(c[0], c[1], c[2])) {
+        show(c[0], '');
+        summarize(form.querySelectorAll('[aria-invalid="true"]').length);
+      }
+    });
+  });
+
+  // ── 申込内容の組み立て ──
+  function collect() {
+    return [
+      { title: null, rows: [
+        ['申込日', fmtDate(val('apply_date'))],
+        ['対象見積番号', val('quote_no')]
+      ] },
+      { title: 'お申込者', rows: [
+        ['契約法人名', val('company')],
+        ['所在地', val('address')],
+        ['代表者または申込責任者（役職・氏名）', val('representative')],
+        ['連絡担当者（部署・氏名）', val('contact_person')],
+        ['連絡用メールアドレス', val('contact_email')],
+        ['請求先（法人名・部署・担当者）', val('billing_to')],
+        ['請求先メールアドレス', val('billing_email')]
+      ] },
+      { title: 'ご契約内容', rows: [
+        ['プラン', CONFIG.plan],
+        ['契約アカウント数', val('accounts')],
+        ['合意済み月額単価（税抜）', fmtYen(val('unit_price'))],
+        ['月額利用料（税抜）', fmtYen(monthly())],
+        ['利用開始希望日', fmtDate(val('start_date'))],
+        ['課金開始日', fmtDate(val('billing_start'))],
+        ['初回請求対象月', fmtDate(val('first_billing_month'))],
+        ['初回支払期限（合意日付）', fmtDate(val('first_due'))],
+        ['支払方法・通常の月次条件', CONFIG.payment],
+        ['個別役務・特約（対象見積に準拠）', val('special')]
+      ] },
+      { title: '規約への同意・表明', rows: [
+        ['利用規約（提示版）', CONFIG.termsVersion],
+        ['利用規約に同意します', '同意します', '同意'],
+        ['プライバシーポリシー（提示版）', CONFIG.privacyVersion],
+        ['プライバシーポリシーに同意します', '同意します', '同意'],
+        ['当社が反社会的勢力に該当しないことの表明', '表明します', '表明'],
+        ['表明・同意者氏名', val('signer')],
+        ['表明・同意日', fmtDate(val('consent_date'))]
+      ] }
+    ];
+  }
+
+  function el(tag, text, cls) {
+    var n = document.createElement(tag);
+    if (text != null) n.textContent = text;
+    if (cls) n.className = cls;
+    return n;
+  }
+
+  function renderSheet(sections) {
+    var sheet = $('sheet');
+    sheet.textContent = '';
+    sheet.appendChild(el('h1', 'PDF_DX 利用申込書'));
+    sheet.appendChild(el('p', '株式会社Thinple 御中　下記の内容でサービスの利用を申し込みます。', 'to'));
+    var table = el('table'), body = el('tbody');
+    sections.forEach(function (sec) {
+      if (sec.title) {
+        var tr = el('tr', null, 'sec'), th = el('th', sec.title);
+        th.colSpan = 2; th.scope = 'colgroup';
+        tr.appendChild(th); body.appendChild(tr);
+      }
+      sec.rows.forEach(function (r) {
+        var row = el('tr'), h = el('th', r[0]), d = el('td', r[1] || '（記載なし）');
+        h.scope = 'row';
+        if (r[2]) {
+          d.className = 'stamped';
+          var st = el('span', r[2], 'stamp');
+          st.setAttribute('aria-hidden', 'true');
+          d.appendChild(st);
+        }
+        row.appendChild(h); row.appendChild(d); body.appendChild(row);
+      });
+    });
+    table.appendChild(body);
+    sheet.appendChild(table);
+  }
+
+  // ── 画面の切り替え ──
+  function go(state) {
+    document.body.dataset.state = state;
+    var idx = { form: 0, confirm: 1, done: 2 }[state];
+    Array.prototype.forEach.call($('steps').children, function (li, i) {
+      if (i === idx) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+    if (state === 'confirm') $('confirm-notice').focus();
+    if (state === 'done') $('done-notice').focus();
+  }
+
+  var current = null;
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    if (!validate()) return;
+    current = collect();
+    renderSheet(current);
+    $('send-error').hidden = true;
+    go('confirm');
+  });
+  $('back').addEventListener('click', function () { go('form'); });
+  $('save-copy').addEventListener('click', function () { window.print(); });
+
+  $('send').addEventListener('click', function () {
+    if (!hasEndpoint) { window.print(); return; }
+    var btn = $('send'), err = $('send-error');
+    var rows = [];
+    current.forEach(function (sec) { sec.rows.forEach(function (r) { rows.push([r[0], r[1]]); }); });
+    btn.disabled = true; btn.textContent = '送信しています…';
+    err.hidden = true;
+    fetch(CONFIG.endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ rows: rows, website: $('website').value })
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      return res.json();
+    }).then(function (data) {
+      if (!data || !data.ok) throw new Error('rejected');
+      if (data.receipt) {
+        $('receipt').textContent = '受付番号：' + data.receipt;
+        $('receipt').hidden = false;
+      }
+      go('done');
+    }).catch(function () {
+      err.textContent = '送信できませんでした。通信状況を確認して、もう一度「' + SEND_LABEL +
+        '」を押してください。解決しない場合は、ブラウザーの印刷機能でこの画面をPDFに保存し、当社担当者へお送りください。';
+      err.hidden = false;
+    }).then(function () {
+      btn.disabled = false; btn.textContent = SEND_LABEL;
+    });
+  });
+})();
+</script>
+</body>
+</html>
