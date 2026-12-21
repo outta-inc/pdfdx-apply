@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PDF_DX 無料申込 テスト用ページ</title>
+<style>
+:root {
+  --navy: #0f2742;
+  --navy-2: #173a5e;
+  --cyan: #18a6c8;
+  --cyan-dark: #0d8fb1;
+  --green: #18a874;
+  --bg: #f5f8fb;
+  --text: #17202a;
+  --muted: #66788a;
+  --sub: #53687b;
+  --line: #d9e4ec;
+  --white: #ffffff;
+  --error: #c0392b;
+  --card-shadow: 0 18px 60px rgba(15, 39, 66, 0.10);
+  --soft-shadow: 0 10px 30px rgba(15, 39, 66, 0.08);
+  --radius: 22px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans JP", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 85% 0%, rgba(24,166,200,.14), transparent 32%),
+    linear-gradient(180deg, #f8fbfd 0%, var(--bg) 100%);
+  background-attachment: fixed;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background-image:
+    linear-gradient(rgba(15,39,66,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,39,66,.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.7), transparent 60%);
+}
+[hidden] { display: none !important; }
+a { color: var(--cyan-dark); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+h1:focus { outline: none; }
+
+/* ヘッダー（LPと同じブランド表示） */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(217,228,236,0.8);
+}
+.nav { width: min(100% - 40px, 760px); margin: 0 auto; height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .02em; color: var(--navy); font-size: 20px; text-decoration: none; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--navy), var(--cyan));
+  display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 900;
+}
+.nav-note { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.page { width: min(100% - 40px, 760px); margin: 0 auto; padding: 28px 0 72px; }
+.paper {
+  background: var(--white); border: 1px solid var(--line); border-radius: 28px;
+  box-shadow: var(--card-shadow); padding: 36px;
+}
+
+.test-banner {
+  margin: 0 0 18px; padding: 12px 16px; border-radius: 16px;
+  background: #fff6e0; border: 1px solid #f0d08a; color: #6b4b06;
+  font-size: 14px; line-height: 1.6;
+}
+.test-banner strong { font-size: 15px; font-weight: 900; }
+
+/* 進行状況 */
+.steps { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: step; font-size: 13px; font-weight: 700; color: var(--muted); }
+.steps li { counter-increment: step; display: flex; align-items: center; gap: 8px; }
+.steps li::before {
+  content: counter(step); display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #e6eef4; color: #315a7c; font-size: 12px; font-weight: 900;
+}
+.steps li[aria-current="step"] { color: var(--navy); font-weight: 800; }
+.steps li[aria-current="step"]::before { background: var(--cyan); color: #fff; box-shadow: 0 0 0 4px rgba(24,166,200,.15); }
+.steps li.done::before { content: "✓"; background: rgba(24,168,116,.14); color: var(--green); }
+
+/* 見出し・プラン */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(24,166,200,.10); color: var(--cyan-dark); font-weight: 800; font-size: 12px; margin-bottom: 12px;
+}
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 4px rgba(24,166,200,.15); }
+h1 { margin: 0 0 8px; color: var(--navy); font-size: clamp(24px, 3.4vw, 32px); line-height: 1.3; letter-spacing: -.025em; }
+.lead { margin: 0 0 24px; color: var(--sub); font-size: 15px; }
+.plan {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline;
+  margin: 0 0 28px; padding: 22px 24px; border-radius: 22px;
+  background: linear-gradient(135deg, #f2fbfd, #fff); border: 1px solid rgba(24,166,200,.28);
+}
+.plan .name { font-weight: 900; color: var(--navy); font-size: 17px; }
+.plan .price { color: var(--navy); font-size: 30px; font-weight: 900; letter-spacing: -.04em; white-space: nowrap; line-height: 1.1; }
+.plan .price small { margin-left: 4px; font-size: 13px; font-weight: 800; letter-spacing: 0; color: #617589; }
+.plan .note { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* フォーム */
+h2 { margin: 32px 0 14px; color: var(--navy); font-size: 18px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: var(--cyan); }
+.row { margin: 0 0 18px; }
+.row > label, .row > .label { display: block; margin: 0 0 6px; font-weight: 800; font-size: 14px; color: var(--navy); }
+.optional { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #eef3f7; font-weight: 700; font-size: 11px; color: var(--muted); }
+input[type=text], input[type=email], input[type=tel], input[type=number] {
+  width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--text);
+  background: #f8fbfd; border: 1px solid var(--line); border-radius: 12px;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+input:focus { outline: none; background: #fff; border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(24,166,200,.15); }
+.unit { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--sub); }
+.unit input { width: 8rem; }
+.hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+.err { margin: 6px 0 0; color: var(--error); font-size: 13px; font-weight: 800; }
+.invalid { border-color: var(--error) !important; box-shadow: 0 0 0 3px rgba(192,57,43,.12) !important; }
+
+.estimate { margin: 8px 0 0; font-size: 14px; color: var(--sub); font-weight: 700; }
+.estimate strong { color: var(--navy); font-size: 18px; }
+
+.check {
+  display: flex; gap: 12px; align-items: flex-start; margin: 0 0 10px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 16px; background: #fff; cursor: pointer;
+  font-size: 14px; font-weight: 700; color: var(--navy);
+}
+.check:has(input:checked) { border-color: rgba(24,166,200,.45); background: #f0fbfe; }
+.check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--cyan); flex: none; }
+.check .links { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* 確認 */
+.confirm-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.confirm-table th, .confirm-table td { padding: 12px 16px; text-align: left; vertical-align: top; border-top: 1px solid #eef3f7; font-size: 14px; }
+.confirm-table tr:first-child th, .confirm-table tr:first-child td { border-top: 0; }
+.confirm-table th { width: 36%; background: #f4f8fb; color: var(--navy); font-weight: 800; }
+.confirm-table td { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+
+.flow { margin: 0 0 20px; padding: 18px 20px; border-radius: 18px; background: linear-gradient(180deg, #ffffff, #f0fbfe); border: 1px solid rgba(24,166,200,.25); font-size: 14px; font-weight: 800; color: var(--navy); }
+.flow ol { margin: 8px 0 0; padding-left: 1.4rem; font-weight: 600; color: var(--sub); }
+.flow li { margin: 4px 0; }
+
+/* ボタン（LPと同じ丸いボタン） */
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 28px; }
+button, .btnlink {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px; border-radius: 999px;
+  font: inherit; font-weight: 800; font-size: 15px; border: 1px solid transparent;
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+button:hover, .btnlink:hover { transform: translateY(-1px); }
+.primary { background: var(--cyan); color: #fff; box-shadow: 0 12px 28px rgba(24,166,200,.26); }
+.primary:hover { background: var(--cyan-dark); }
+.primary:disabled { opacity: 0.6; cursor: wait; }
+.secondary { background: #fff; color: var(--navy); border-color: var(--line); box-shadow: 0 8px 20px rgba(15,39,66,.06); }
+.pay-mark { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.22); font-size: 11px; font-weight: 800; }
+.after { margin: 14px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.summary { margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; background: #fff2ef; border: 1px solid #f2c4bb; color: var(--error); font-weight: 800; font-size: 14px; }
+
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.footer { background: #08192a; color: rgba(255,255,255,.62); padding: 22px 0; font-size: 13px; }
+.footer div { width: min(100% - 40px, 760px); margin: 0 auto; }
+
+@media (max-width: 640px) {
+  .nav, .page, .footer div { width: min(100% - 28px, 760px); }
+  .nav-note { display: none; }
+  .page { padding-top: 18px; }
+  .paper { padding: 22px 18px; border-radius: 22px; }
+  .plan { grid-template-columns: 1fr; padding: 18px; }
+  .confirm-table th, .confirm-table td { display: block; width: 100%; }
+  .confirm-table td { border-top: 0; padding-top: 2px; }
+  .actions { flex-direction: column-reverse; }
+  .actions button, .actions .btnlink { width: 100%; white-space: normal; }
+}
+</style>
+<style>
+.free-price { color: var(--navy); font-size: 30px; font-weight: 900; letter-spacing: -.04em; line-height: 1.1; }
+.done-card { text-align: center; padding: 8px 0 4px; }
+.done-icon { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px; display: grid; place-items: center; background: rgba(24,168,116,.12); color: var(--green); font-size: 30px; font-weight: 900; }
+.tenant { display: inline-flex; flex-direction: column; gap: 2px; margin: 18px 0 6px; padding: 14px 22px; border-radius: 18px; border: 1px dashed rgba(24,166,200,.55); background: #f0fbfe; }
+.tenant span { font-size: 12px; font-weight: 800; color: var(--muted); }
+.tenant strong { font-size: 28px; letter-spacing: .12em; color: var(--navy); }
+.sample { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #fff1c9; color: #6b4b06; font-size: 11px; font-weight: 800; letter-spacing: 0; vertical-align: middle; }
+.next { margin: 22px 0 0; padding: 20px; border-radius: 20px; border: 1px solid var(--line); background: #fff; text-align: left; }
+.next h3 { margin: 0 0 6px; color: var(--navy); font-size: 16px; }
+.next p { margin: 0; color: var(--sub); font-size: 14px; }
+.next .actions { margin-top: 16px; }
+.pay-mark { white-space: nowrap; }
+@media (max-width: 640px) { .next { padding: 16px; } .next .btnlink { padding: 0 14px; font-size: 14px; white-space: nowrap; } }
+</style>
+</head>
+<body>
+<header class="site-header">
+  <div class="nav">
+    <span class="brand"><span class="brand-mark">DX</span><span>PDF_DX</span></span>
+    <span class="nav-note">無料で始める</span>
+  </div>
+</header>
+<div class="page">
+
+  <p class="test-banner" id="test-banner"><strong>テスト用ページ</strong><br>無料申込の流れを試すための見本です。入力内容はどこにも送信・保存されず、メールも届きません。テナントIDも見本の番号です。</p>
+
+  <ol class="steps" id="steps" aria-label="申込の進み具合">
+    <li aria-current="step">お客様情報</li>
+    <li>メール認証</li>
+    <li>利用開始</li>
+  </ol>
+
+  <main class="paper">
+
+    <!-- ══ 入力 ══ -->
+    <section id="view-form">
+      <div class="eyebrow">カード登録なしで始める</div>
+      <h1>PDF_DXを無料で始める</h1>
+      <p class="lead">会社名とメールアドレスを登録すると、すぐに使い始められます。見積書やカードの登録は要りません。</p>
+
+      <div class="plan">
+        <span class="name">無料プラン</span>
+        <span class="free-price">0円</span>
+        <p class="note">無料で使える範囲は調整中です。範囲を超えるときは、画面から有料プラン（1アカウント月7,000円・税抜）に切り替えられます。</p>
+      </div>
+
+      <div class="summary" id="summary" role="alert" tabindex="-1" hidden></div>
+
+      <form id="form" novalidate>
+        <h2>お客様情報</h2>
+        <div class="row">
+          <label for="company">会社名</label>
+          <input type="text" id="company" name="company" required autocomplete="organization">
+          <p class="err" id="company-err" hidden></p>
+        </div>
+        <div class="row">
+          <label for="person">お名前</label>
+          <input type="text" id="person" name="person" required autocomplete="name">
+          <p class="err" id="person-err" hidden></p>
+        </div>
+        <div class="row">
+          <label for="email">メールアドレス</label>
+          <input type="email" id="email" name="email" required autocomplete="email" inputmode="email">
+          <p class="hint">確認用のメールを送ります。このアドレスが管理者のログインIDになります。</p>
+          <p class="err" id="email-err" hidden></p>
+        </div>
+
+        <h2>規約への同意・表明</h2>
+        <label class="check">
+          <input type="checkbox" id="agree_terms" required>
+          <span>PDF_DX 利用規約（2026年10月4日更新版）に同意します。<br><span class="links">（テスト用ページのため本文リンクは省略）</span></span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="agree_privacy" required>
+          <span>PDF_DX プライバシーポリシー（2026年11月15日更新版）に同意します。</span>
+        </label>
+        <label class="check">
+          <input type="checkbox" id="declare_antisocial" required>
+          <span>当社が反社会的勢力に該当しないことを表明します。</span>
+        </label>
+        <p class="err" id="consent-err" hidden></p>
+
+        <div class="actions">
+          <button type="submit" class="primary">無料で始める</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ══ メール認証（見本） ══ -->
+    <section id="view-verify" hidden>
+      <h1 tabindex="-1" id="verify-title">メールを確認してください</h1>
+      <p class="lead"><strong id="verify-email"></strong> 宛てに確認用のメールを送りました（という想定です）。メールのリンクを押すと登録が完了します。</p>
+      <div class="flow">
+        このあとの流れ
+        <ol>
+          <li>届いたメールのリンクを押して、メールアドレスを確かめます。</li>
+          <li>テナントIDが自動で発番され、管理者アカウントができます。</li>
+          <li>そのまま無料プランで使い始められます。</li>
+        </ol>
+      </div>
+      <div class="actions">
+        <button type="button" class="secondary" id="back">入力に戻る</button>
+        <button type="button" class="primary" id="verify">メールのリンクを押す（見本）</button>
+      </div>
+    </section>
+
+    <!-- ══ 完了（見本） ══ -->
+    <section id="view-done" hidden>
+      <div class="done-card">
+        <div class="done-icon" aria-hidden="true">✓</div>
+        <h1 tabindex="-1" id="done-title">登録が完了しました</h1>
+        <p class="lead" style="margin-bottom:0"><span id="done-company"></span> さまのPDF_DXの準備ができました。無料プランで使い始められます。</p>
+        <div class="tenant">
+          <span>テナントID<span class="sample">見本</span></span>
+          <strong id="tenant-id">000000</strong>
+        </div>
+        <p class="hint">ログインIDは登録したメールアドレスです。テナントIDは見本の番号で、実際には発番していません。</p>
+      </div>
+
+      <div class="next">
+        <h3>無料の範囲を超えるときは</h3>
+        <p>有料プランに切り替えると、1アカウント月7,000円（税抜）で使えます。カード払いで、決済が済んだ時点で切り替わります。</p>
+        <div class="actions">
+          <a class="primary btnlink" id="upgrade" href="https://outta-inc.github.io/pdfdx-apply/stripe-test.html" target="_blank" rel="noopener">有料プランに切り替える<span class="pay-mark">テスト</span></a>
+        </div>
+        <p class="after">有料プランの申込のテスト用ページが、別のタブで開きます。</p>
+      </div>
+    </section>
+
+  </main>
+</div>
+<footer class="footer"><div>© PDF_DX / Thinple</div></footer>
+
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const steps = $('steps').children;
+  const views = ['form', 'verify', 'done'];
+  function show(view) {
+    const idx = views.indexOf(view);
+    views.forEach(v => { $('view-' + v).hidden = v !== view; });
+    Array.prototype.forEach.call(steps, (li, n) => {
+      li.classList.toggle('done', n < idx);
+      if (n === idx) li.setAttribute('aria-current', 'step'); else li.removeAttribute('aria-current');
+    });
+    window.scrollTo(0, 0);
+    const t = { verify: 'verify-title', done: 'done-title' }[view];
+    if (t) $(t).focus();
+  }
+
+  const fields = [
+    ['company', '会社名を入力してください。'],
+    ['person', 'お名前を入力してください。'],
+    ['email', 'メールアドレスを入力してください。']
+  ];
+  function setErr(id, msg) {
+    const el = $(id), e = $(id + '-err');
+    if (msg) { e.textContent = msg; e.hidden = false; el.classList.add('invalid'); el.setAttribute('aria-invalid', 'true'); }
+    else { e.hidden = true; el.classList.remove('invalid'); el.removeAttribute('aria-invalid'); }
+  }
+  function validate() {
+    const msgs = [];
+    fields.forEach(([id, m]) => {
+      const v = $(id).value.trim();
+      let msg = '';
+      if (!v) msg = m;
+      else if (id === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)) msg = 'メールアドレスの形式を確認してください。';
+      setErr(id, msg);
+      if (msg) msgs.push(msg);
+    });
+    const c = $('consent-err');
+    if (!$('agree_terms').checked || !$('agree_privacy').checked || !$('declare_antisocial').checked) {
+      c.textContent = '利用規約・プライバシーポリシーへの同意と、反社会的勢力に該当しないことの表明が必要です。';
+      c.hidden = false; msgs.push(c.textContent);
+    } else c.hidden = true;
+    const s = $('summary');
+    if (msgs.length) { s.textContent = '入力内容を確認してください（' + msgs.length + '件）。'; s.hidden = false; s.focus(); return false; }
+    s.hidden = true; return true;
+  }
+
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!validate()) return;
+    $('verify-email').textContent = $('email').value.trim();
+    show('verify');
+  });
+  $('back').addEventListener('click', () => show('form'));
+  $('verify').addEventListener('click', () => {
+    $('done-company').textContent = $('company').value.trim();
+    $('tenant-id').textContent = String(Math.floor(100000 + Math.random() * 900000));
+    show('done');
+  });
+}
+</script>
+</body>
+</html>
