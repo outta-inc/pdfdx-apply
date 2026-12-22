@@ -1,0 +1,12 @@
+name = "pdfdx-checkout"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+# 秘密の鍵はここに書かない。Cloudflare の画面（またはwrangler secret put）で STRIPE_SECRET_KEY として入れる。
+[vars]
+ALLOWED_ORIGINS = "https://outta-inc.github.io"
+UNIT_AMOUNT = "7000"
+SUCCESS_URL = "https://outta-inc.github.io/pdfdx-apply/apply-test.html?checkout=success"
+CANCEL_URL = "https://outta-inc.github.io/pdfdx-apply/apply-test.html?checkout=cancel#new"
+# PRODUCT_ID = ""   # テスト環境の「PDF_DX 有料プラン」の商品ID（入れると決済画面の商品名がそろう）
+# PRICE_ID = ""     # 税込7,000円の価格を作り直したら、ここに入れるとそちらを使う
