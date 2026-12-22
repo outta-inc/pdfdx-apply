@@ -214,7 +214,7 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
 
       <div class="plan">
         <span class="name" id="plan-name">PDF_DX 有料プラン</span>
-        <span class="price"><span id="plan-price">7,000</span>円<small>／1アカウント・月（税抜）</small></span>
+        <span class="price"><span id="plan-price">7,000</span>円<small>／1アカウント・月（税込）</small></span>
         <p class="note">毎月自動で更新されます。アカウント数は次の決済画面でも変えられます。</p>
       </div>
 
@@ -336,7 +336,7 @@ window.APPLY_CONFIG = {
   function updateEstimate() {
     var a = accounts();
     $('estimate').innerHTML = (a && a >= 1 && a <= 99)
-      ? '月額の目安：<strong>' + yen(a * UNIT) + '</strong>（税抜・' + a + 'アカウント）'
+      ? '月額の目安：<strong>' + yen(a * UNIT) + '</strong>（税込・' + a + 'アカウント）'
       : '';
   }
   $('accounts').addEventListener('input', updateEstimate);
@@ -414,7 +414,7 @@ window.APPLY_CONFIG = {
         ['メールアドレス', $('email').value.trim()],
         ['電話番号', $('phone').value.trim() || '（未記入）'],
         ['利用アカウント数', a + 'アカウント'],
-        ['月額の目安（税抜）', yen(a * UNIT)],
+        ['月額の目安（税込）', yen(a * UNIT)],
         ['規約への同意・表明', '利用規約・プライバシーポリシーに同意、反社会的勢力でないことを表明']
       ]
     };
