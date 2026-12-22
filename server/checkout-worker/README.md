@@ -19,11 +19,17 @@ POST /api/checkout（JSON）
 - テスト用の鍵（sk_test_ / rk_test_）でしか動かない。本番の鍵を入れても止まる
 - 個人情報はログに出さない
 
-## 本人の作業（鍵）
-1. Stripe → テスト環境 → 開発者 → APIキー → 「制限付きキーを作成」
-   権限：Checkout Sessions＝書き込み、Customers＝書き込み、Products＝読み取り、Prices＝書き込み
-2. Cloudflare → Workers & Pages → pdfdx-checkout → 設定 → 変数とシークレット → 「追加」
-   種類「シークレット」、名前 `STRIPE_SECRET_KEY`、値に1の鍵を貼り付けて保存
+## 公開先
+- https://pdfdx-checkout.outta-ooo.workers.dev （アウタのCloudflare、2026/12/22 公開）
+- 確認口: GET /api/status → `{"ready": true|false}`。鍵が入るまでは false で、申込テストページは「決済の準備中です」と表示する。
+
+## 本人の作業（鍵）※PCのブラウザで
+1. Stripe（テスト環境 thinple.jp）→ 開発者 → API キー →「＋ シークレットキーを作成」
+   - 「自社のシステムの構築」→ 続ける →「カスタム権限」→ 続ける
+   - 次の4つを「作成」にする: Customers、Products（Core）、Prices（Billing）、Checkout Sessions
+   - 名前は「pdfdx-checkout」など。作成後に出る sk_test_ / rk_test_ で始まる値をコピー（表示は1回だけ）
+2. Cloudflare → Workers & Pages → pdfdx-checkout → 設定 →「ランタイム変数とシークレット」→「＋ 変数を追加する」
+   - 種類「シークレット」、変数名 `STRIPE_SECRET_KEY`、値に1を貼り付け →「デプロイ」
    （鍵はチャットやGitHubには書かない）
 
 ## 確認
