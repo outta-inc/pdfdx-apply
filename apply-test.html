@@ -162,6 +162,9 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
 .primary { background: var(--cyan); color: #fff; box-shadow: 0 12px 28px rgba(24,166,200,.26); }
 .primary:hover { background: var(--cyan-dark); }
 .primary:disabled { opacity: 0.6; cursor: wait; }
+.hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.pay-msg { margin: 16px 0 0; padding: 12px 14px; border-radius: 10px; background: #fff6e5; color: #7a4b00; font-size: 14px; line-height: 1.6; }
+.pay-msg.ok { background: #e8f6fa; color: #0f2742; }
 .secondary { background: #fff; color: var(--navy); border-color: var(--line); box-shadow: 0 8px 20px rgba(15,39,66,.06); }
 .pay-mark { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.22); font-size: 11px; font-weight: 800; }
 .after { margin: 14px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
@@ -247,7 +250,7 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
   </div>
 </header>
 <div class="page">
-  <p class="test-banner"><strong>テスト用ページ</strong><br>申込の流れを試すための見本です。入力した内容はどこにも送信・保存されません。決済画面、メール、テナントIDも見本で、請求は発生しません。</p>
+  <p class="test-banner"><strong>テスト用ページ</strong><br>申込の流れを試すためのページです。<b>はじめて申し込む・有料プラン</b>だけは、Stripeのテスト環境の決済画面につながっています。そのとき入力した会社名・担当者名・メールアドレス・電話番号・アカウント数は、Stripeのテスト環境に送られます（請求は発生しません）。無料プランとアカウント追加は見本で、入力した内容はどこにも送信されません。メールとテナントIDも見本です。</p>
   <ol class="steps" id="steps" aria-label="申込の進み具合"></ol>
 
   <main class="paper" id="paper">
@@ -278,7 +281,8 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
         <div class="row"><label for="company">会社名</label><input type="text" id="company" autocomplete="organization"><p class="err" id="company-err" hidden></p></div>
         <div class="row"><label for="person">ご担当者名</label><input type="text" id="person" autocomplete="name"><p class="err" id="person-err" hidden></p></div>
         <div class="row"><label for="email">メールアドレス</label><input type="email" id="email" autocomplete="email" inputmode="email"><p class="hint">このアドレスが最初の管理者になります。</p><p class="err" id="email-err" hidden></p></div>
-        <div class="row"><label for="phone">電話番号<span class="optional">任意</span></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
+        <div class="row"><label for="phone">電話番号<span class="optional">任意</span></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"><p class="err" id="phone-err" hidden></p></div>
+        <div class="hp" aria-hidden="true"><label for="website">このらんは空のままにしてください</label><input type="text" id="website" tabindex="-1" autocomplete="off"></div>
         <h2>規約への同意・表明</h2>
         <label class="check"><input type="checkbox" id="agree-terms"><span>PDF_DX 利用規約（2026年10月4日更新版）に同意します。</span></label>
         <label class="check"><input type="checkbox" id="agree-privacy"><span>PDF_DX プライバシーポリシー（2026年11月15日更新版）に同意します。</span></label>
@@ -323,6 +327,7 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
       <h1 tabindex="-1" id="confirm-title">内容のご確認</h1>
       <p class="lead" id="confirm-lead"></p>
       <table class="confirm-table"><tbody id="confirm-body"></tbody></table>
+      <p class="pay-msg" id="pay-msg" role="status" hidden></p>
       <div class="actions"><button type="button" class="secondary" id="back">入力に戻る</button><button type="button" class="primary" id="next"></button></div>
     </section>
 
@@ -362,6 +367,12 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
     '100002': { admin: 'free@example.com', plan: 'free', count: 0 }
   };
   let tab = 'new', found = null, order = null, lastId = null;
+
+  // Stripe のテスト決済画面を作るサーバー（はじめて申し込む・有料プランだけ使う）
+  const CHECKOUT_API = 'https://pdfdx-checkout.outta-ooo.workers.dev';
+  let payReady = null; // null=確認中, true=つながる, false=準備中
+  fetch(CHECKOUT_API + '/api/status').then((r) => r.ok ? r.json() : { ready: false })
+    .then((d) => { payReady = !!d.ready; }).catch(() => { payReady = false; });
 
   const val = (id) => $(id).value.trim();
   const plan = () => $('plan-free').checked ? 'free' : 'paid';
@@ -461,16 +472,18 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
     bad += setErr('company', val('company') ? '' : '会社名を入力してください。');
     bad += setErr('person', val('person') ? '' : 'ご担当者名を入力してください。');
     bad += setErr('email', !val('email') ? 'メールアドレスを入力してください。' : mailOk(val('email')) ? '' : 'メールアドレスの形式を確認してください。');
+    bad += setErr('phone', !val('phone') || /^[0-9+\-() ]{6,20}$/.test(val('phone')) ? '' : '電話番号は数字とハイフンで入力してください。');
     bad += setErr('consent', ['agree-terms', 'agree-privacy', 'declare'].every((i) => $(i).checked) ? '' : '3つの項目すべてにチェックが必要です。');
     if (!summary('new-summary', bad)) return;
-    order = { type: 'new', plan: plan(), n: paid ? n : 0, company: val('company'), admin: val('email') };
+    order = { type: 'new', plan: plan(), n: paid ? n : 0, company: val('company'), person: val('person'), phone: val('phone'), admin: val('email') };
     rows($('confirm-body'), [
       ['お申し込みの種類', '新規（新しいテナントを作る）'],
       ['プラン', paid ? '有料プラン' : '無料プラン'],
       ...(paid ? [['購入するアカウント数', n + 'アカウント'], ['月額（税込）', yen(n * UNIT)]] : []),
       ['会社名', order.company], ['ご担当者名', val('person')], ['メールアドレス（管理者）', order.admin], ['電話番号', val('phone') || '（未記入）']
     ]);
-    $('confirm-lead').textContent = paid ? '誤りがなければカード決済へ進んでください。' : '誤りがなければ登録してください。確認用のメールをお送りします。';
+    $('confirm-lead').textContent = paid ? '誤りがなければカード決済へ進んでください。Stripeのテスト環境の決済画面に移ります。' : '誤りがなければ登録してください。確認用のメールをお送りします。';
+    $('pay-msg').hidden = true;
     $('next').textContent = paid ? 'カード決済へ進む' : '無料で登録する';
     show('confirm');
   });
@@ -532,7 +545,52 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
   // 確認の先
   $('back').addEventListener('click', () => show('form'));
   $('mid-back').addEventListener('click', () => show('confirm'));
+  async function goCheckout() {
+    const btn = $('next'), msg = $('pay-msg');
+    const say = (t, ok) => { msg.textContent = t; msg.className = 'pay-msg' + (ok ? ' ok' : ''); msg.hidden = false; };
+    btn.disabled = true; btn.textContent = '決済画面を準備しています…';
+    try {
+      const res = await fetch(CHECKOUT_API + '/api/checkout', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          type: 'new', plan: 'paid', count: order.n,
+          company: order.company, person: order.person, email: order.admin, phone: order.phone,
+          agree: { terms: $('agree-terms').checked, privacy: $('agree-privacy').checked, declare: $('declare').checked },
+          website: $('website').value
+        })
+      });
+      const d = await res.json().catch(() => ({}));
+      if (res.ok && d.url) { say('Stripeの決済画面に移ります。', true); location.href = d.url; return; }
+      if (res.status === 503) { payReady = false; showPending(); return; }
+      if (res.status === 422) say('入力内容に受け付けられない項目がありました。「入力に戻る」から確認してください。');
+      else say(d.message || '決済画面を作れませんでした。時間をおいてもう一度お試しください。');
+    } catch {
+      say('通信できませんでした。時間をおいてもう一度お試しください。');
+    }
+    btn.disabled = false; btn.textContent = 'カード決済へ進む';
+  }
+  // 鍵が入る前は、決済画面の代わりに渡す内容を見せる
+  function showPending() {
+    $('next').disabled = false; $('next').textContent = 'カード決済へ進む';
+    $('mid-table').hidden = false;
+    $('mid-title').textContent = '決済の準備中です';
+    $('mid-lead').textContent = 'Stripeの設定が終わると、ここからStripeのテスト環境の決済画面に移ります。決済側には次の内容を渡します（いまは送信していません）。';
+    rows($('mid-body'), [
+      ['種類', '新規（新しい契約を作る）'],
+      ['契約アカウント数', String(order.n)],
+      ['月額（税込）', yen(order.n * UNIT)],
+      ['会社名', order.company], ['ご担当者名', order.person],
+      ['メールアドレス', order.admin], ['電話番号', order.phone || '（未記入）']
+    ]);
+    $('mid-next').textContent = '決済が済んだことにする（見本）';
+    show('mid');
+  }
   $('next').addEventListener('click', () => {
+    if (order.type === 'new' && order.plan === 'paid') {
+      if (payReady === false) showPending(); else goCheckout();
+      return;
+    }
     const free = order.type === 'new' && order.plan === 'free';
     $('mid-table').hidden = free;
     if (free) {
@@ -578,7 +636,7 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
     for (const e of document.querySelectorAll('.invalid')) { e.classList.remove('invalid'); e.removeAttribute('aria-invalid'); }
     drawNew();
   }
-  $('restart').addEventListener('click', () => { clearForms(); setTab('new'); });
+  $('restart').addEventListener('click', () => { clearForms(); $('try-add').hidden = false; setTab('new'); });
   $('try-add').addEventListener('click', () => {
     const id = lastId; clearForms(); setTab('add');
     $('tenant').value = id; $('admin').value = tenants[id].admin; lookup();
@@ -586,5 +644,19 @@ button:hover, .btnlink:hover { transform: translateY(-1px); }
 
   drawNew();
   setTab(location.hash === '#add' ? 'add' : 'new');
+
+  // Stripe から戻ったとき
+  const back = new URLSearchParams(location.search).get('checkout');
+  if (back) history.replaceState(null, '', location.pathname + (back === 'cancel' ? '#new' : ''));
+  if (back === 'success') {
+    $('done-title').textContent = 'カード決済が済みました（テスト）';
+    $('done-lead').textContent = 'Stripeのテスト環境で決済が終わりました。本番では、このあとテナントを作り、メールでご案内します。';
+    $('done-id').textContent = '決済のあとに発番';
+    steps(['利用開始のご案内がメールで届きます。', '最初の管理者としてログインします。', '管理者が、使う人をユーザーとして追加します。']);
+    $('try-add').hidden = true;
+    show('done');
+  } else if (back === 'cancel') {
+    const s = $('new-summary'); s.textContent = 'カード決済を中止しました。もう一度お申し込みの内容を入力してください。'; s.hidden = false;
+  }
 }
 </script></body></html>
