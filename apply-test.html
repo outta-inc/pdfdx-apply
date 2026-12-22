@@ -1,0 +1,590 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>PDF_DX お申し込み テスト用ページ</title>
+<style>
+:root {
+  --navy: #0f2742;
+  --navy-2: #173a5e;
+  --cyan: #18a6c8;
+  --cyan-dark: #0d8fb1;
+  --green: #18a874;
+  --bg: #f5f8fb;
+  --text: #17202a;
+  --muted: #66788a;
+  --sub: #53687b;
+  --line: #d9e4ec;
+  --white: #ffffff;
+  --error: #c0392b;
+  --card-shadow: 0 18px 60px rgba(15, 39, 66, 0.10);
+  --soft-shadow: 0 10px 30px rgba(15, 39, 66, 0.08);
+  --radius: 22px;
+}
+* { box-sizing: border-box; min-width: 0; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans JP", sans-serif;
+  color: var(--text);
+  background:
+    radial-gradient(circle at 85% 0%, rgba(24,166,200,.14), transparent 32%),
+    linear-gradient(180deg, #f8fbfd 0%, var(--bg) 100%);
+  background-attachment: fixed;
+  line-height: 1.7;
+  font-variant-numeric: tabular-nums;
+}
+body::before {
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: -1;
+  background-image:
+    linear-gradient(rgba(15,39,66,.045) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(15,39,66,.045) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(180deg, rgba(0,0,0,.7), transparent 60%);
+}
+[hidden] { display: none !important; }
+a { color: var(--cyan-dark); text-underline-offset: 0.2em; }
+:focus-visible { outline: 3px solid var(--cyan); outline-offset: 2px; }
+h1:focus { outline: none; }
+
+/* ヘッダー（LPと同じブランド表示） */
+.site-header {
+  position: sticky; top: 0; z-index: 20;
+  background: rgba(255,255,255,0.88);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid rgba(217,228,236,0.8);
+}
+.nav { width: min(100% - 40px, 760px); margin: 0 auto; height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: .02em; color: var(--navy); font-size: 20px; text-decoration: none; }
+.brand-mark {
+  width: 34px; height: 34px; border-radius: 10px;
+  background: linear-gradient(135deg, var(--navy), var(--cyan));
+  display: grid; place-items: center; color: #fff; font-size: 15px; font-weight: 900;
+}
+.nav-note { font-size: 13px; font-weight: 700; color: var(--muted); }
+
+.page { width: min(100% - 40px, 760px); margin: 0 auto; padding: 28px 0 72px; }
+.paper {
+  background: var(--white); border: 1px solid var(--line); border-radius: 28px;
+  box-shadow: var(--card-shadow); padding: 36px;
+}
+
+.test-banner {
+  margin: 0 0 18px; padding: 12px 16px; border-radius: 16px;
+  background: #fff6e0; border: 1px solid #f0d08a; color: #6b4b06;
+  font-size: 14px; line-height: 1.6;
+}
+.test-banner strong { font-size: 15px; font-weight: 900; }
+
+/* 進行状況 */
+.steps { display: flex; flex-wrap: wrap; gap: 8px 18px; margin: 0 0 18px; padding: 0; list-style: none; counter-reset: step; font-size: 13px; font-weight: 700; color: var(--muted); }
+.steps li { counter-increment: step; display: flex; align-items: center; gap: 8px; }
+.steps li::before {
+  content: counter(step); display: grid; place-items: center;
+  width: 26px; height: 26px; border-radius: 50%;
+  background: #e6eef4; color: #315a7c; font-size: 12px; font-weight: 900;
+}
+.steps li[aria-current="step"] { color: var(--navy); font-weight: 800; }
+.steps li[aria-current="step"]::before { background: var(--cyan); color: #fff; box-shadow: 0 0 0 4px rgba(24,166,200,.15); }
+.steps li.done::before { content: "✓"; background: rgba(24,168,116,.14); color: var(--green); }
+
+/* 見出し・プラン */
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 999px;
+  background: rgba(24,166,200,.10); color: var(--cyan-dark); font-weight: 800; font-size: 12px; margin-bottom: 12px;
+}
+.eyebrow::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--cyan); box-shadow: 0 0 0 4px rgba(24,166,200,.15); }
+h1 { margin: 0 0 8px; color: var(--navy); font-size: clamp(24px, 3.4vw, 32px); line-height: 1.3; letter-spacing: -.025em; }
+.lead { margin: 0 0 24px; color: var(--sub); font-size: 15px; }
+.plan {
+  display: grid; grid-template-columns: 1fr auto; gap: 4px 16px; align-items: baseline;
+  margin: 0 0 28px; padding: 22px 24px; border-radius: 22px;
+  background: linear-gradient(135deg, #f2fbfd, #fff); border: 1px solid rgba(24,166,200,.28);
+}
+.plan .name { font-weight: 900; color: var(--navy); font-size: 17px; }
+.plan .price { color: var(--navy); font-size: 30px; font-weight: 900; letter-spacing: -.04em; white-space: nowrap; line-height: 1.1; }
+.plan .price small { margin-left: 4px; font-size: 13px; font-weight: 800; letter-spacing: 0; color: #617589; }
+.plan .note { grid-column: 1 / -1; margin: 6px 0 0; font-size: 13px; color: var(--muted); font-weight: 600; }
+
+/* フォーム */
+h2 { margin: 32px 0 14px; color: var(--navy); font-size: 18px; letter-spacing: -.01em; display: flex; align-items: center; gap: 10px; }
+h2::before { content: ""; width: 4px; height: 18px; border-radius: 4px; background: var(--cyan); }
+.row { margin: 0 0 18px; }
+.row > label, .row > .label { display: block; margin: 0 0 6px; font-weight: 800; font-size: 14px; color: var(--navy); }
+.optional { margin-left: 8px; padding: 2px 8px; border-radius: 999px; background: #eef3f7; font-weight: 700; font-size: 11px; color: var(--muted); }
+input[type=text], input[type=email], input[type=tel], input[type=number] {
+  width: 100%; min-height: 48px; padding: 10px 14px; font: inherit; font-size: 16px; color: var(--text);
+  background: #f8fbfd; border: 1px solid var(--line); border-radius: 12px;
+  transition: border-color .15s ease, box-shadow .15s ease, background .15s ease;
+}
+input:focus { outline: none; background: #fff; border-color: var(--cyan); box-shadow: 0 0 0 4px rgba(24,166,200,.15); }
+.unit { display: flex; align-items: center; gap: 10px; font-weight: 700; color: var(--sub); }
+.unit input { width: 8rem; }
+.hint { margin: 6px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+.err { margin: 6px 0 0; color: var(--error); font-size: 13px; font-weight: 800; }
+.invalid { border-color: var(--error) !important; box-shadow: 0 0 0 3px rgba(192,57,43,.12) !important; }
+
+.estimate { margin: 8px 0 0; font-size: 14px; color: var(--sub); font-weight: 700; }
+.estimate strong { color: var(--navy); font-size: 18px; }
+
+.check {
+  display: flex; gap: 12px; align-items: flex-start; margin: 0 0 10px; padding: 14px 16px;
+  border: 1px solid var(--line); border-radius: 16px; background: #fff; cursor: pointer;
+  font-size: 14px; font-weight: 700; color: var(--navy);
+}
+.check:has(input:checked) { border-color: rgba(24,166,200,.45); background: #f0fbfe; }
+.check input { width: 20px; height: 20px; margin-top: 2px; accent-color: var(--cyan); flex: none; }
+.check .links { font-size: 12px; font-weight: 600; color: var(--muted); }
+
+/* 確認 */
+.confirm-table { width: 100%; border-collapse: separate; border-spacing: 0; margin: 0 0 24px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.confirm-table th, .confirm-table td { padding: 12px 16px; text-align: left; vertical-align: top; border-top: 1px solid #eef3f7; font-size: 14px; }
+.confirm-table tr:first-child th, .confirm-table tr:first-child td { border-top: 0; }
+.confirm-table th { width: 36%; background: #f4f8fb; color: var(--navy); font-weight: 800; }
+.confirm-table td { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
+
+.flow { margin: 0 0 20px; padding: 18px 20px; border-radius: 18px; background: linear-gradient(180deg, #ffffff, #f0fbfe); border: 1px solid rgba(24,166,200,.25); font-size: 14px; font-weight: 800; color: var(--navy); }
+.flow ol { margin: 8px 0 0; padding-left: 1.4rem; font-weight: 600; color: var(--sub); }
+.flow li { margin: 4px 0; }
+
+/* ボタン（LPと同じ丸いボタン） */
+.actions { display: flex; flex-wrap: wrap; gap: 12px; justify-content: flex-end; margin-top: 28px; }
+button, .btnlink {
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  min-height: 48px; padding: 0 24px; border-radius: 999px;
+  font: inherit; font-weight: 800; font-size: 15px; border: 1px solid transparent;
+  cursor: pointer; white-space: nowrap; text-decoration: none;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+button:hover, .btnlink:hover { transform: translateY(-1px); }
+.primary { background: var(--cyan); color: #fff; box-shadow: 0 12px 28px rgba(24,166,200,.26); }
+.primary:hover { background: var(--cyan-dark); }
+.primary:disabled { opacity: 0.6; cursor: wait; }
+.secondary { background: #fff; color: var(--navy); border-color: var(--line); box-shadow: 0 8px 20px rgba(15,39,66,.06); }
+.pay-mark { display: inline-block; padding: 2px 8px; border-radius: 999px; background: rgba(255,255,255,.22); font-size: 11px; font-weight: 800; }
+.after { margin: 14px 0 0; font-size: 12px; color: var(--muted); font-weight: 600; }
+
+.summary { margin: 0 0 18px; padding: 12px 16px; border-radius: 14px; background: #fff2ef; border: 1px solid #f2c4bb; color: var(--error); font-weight: 800; font-size: 14px; }
+
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+
+.footer { background: #08192a; color: rgba(255,255,255,.62); padding: 22px 0; font-size: 13px; }
+.footer div { width: min(100% - 40px, 760px); margin: 0 auto; }
+
+@media (max-width: 640px) {
+  .nav, .page, .footer div { width: min(100% - 28px, 760px); }
+  .nav-note { display: none; }
+  .page { padding-top: 18px; }
+  .paper { padding: 22px 18px; border-radius: 22px; }
+  .plan { grid-template-columns: 1fr; padding: 18px; }
+  .confirm-table th, .confirm-table td { display: block; width: 100%; }
+  .confirm-table td { border-top: 0; padding-top: 2px; }
+  .actions { flex-direction: column-reverse; }
+  .actions button, .actions .btnlink { width: 100%; white-space: normal; }
+}
+:root { color-scheme: light; }
+.paper { padding-top: 0; overflow: clip; }
+.entry { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); margin: 0 -36px 28px; border-bottom: 1px solid var(--line); background: #eef4f8; }
+.entry button { display: block; min-height: 84px; padding: 16px 20px; border: 0; border-radius: 0; background: transparent; text-align: left; white-space: normal; color: var(--sub); border-bottom: 4px solid transparent; box-shadow: none; line-height: 1.45; }
+.entry button:hover { transform: none; background: #f6fafc; }
+.entry button strong { display: block; font-size: 17px; font-weight: 900; }
+.entry button span { display: block; font-size: 13px; font-weight: 600; }
+.entry button[aria-selected="true"] { background: #fff; color: var(--navy); border-bottom-color: var(--cyan); }
+.entry button:focus-visible { outline-offset: -4px; }
+.paper.done-mode .entry, .paper.mid-mode .entry { display: none; }
+.paper.done-mode, .paper.mid-mode { padding-top: 32px; }
+.plans { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; margin: 0 0 18px; padding: 0; border: 0; }
+.plans label { position: relative; display: block; padding: 18px 18px 16px 48px; border: 1px solid var(--line); border-radius: 22px; background: #fff; cursor: pointer; }
+.plans label:has(input:checked) { border-color: var(--cyan); background: linear-gradient(135deg, #f2fbfd, #fff); box-shadow: 0 0 0 3px rgba(24,166,200,.15); }
+.plans label:has(input:focus-visible) { outline: 3px solid var(--cyan); outline-offset: 2px; }
+.plans input { position: absolute; left: 18px; top: 22px; width: 18px; height: 18px; margin: 0; accent-color: var(--cyan); }
+.plans b { display: block; color: var(--navy); font-size: 15px; font-weight: 900; }
+.plans em { display: block; margin: 2px 0 4px; font-style: normal; color: var(--navy); font-size: 24px; font-weight: 900; letter-spacing: -.03em; line-height: 1.25; }
+.plans em small { font-size: 12px; font-weight: 800; letter-spacing: 0; color: #617589; }
+.plans i { display: block; font-style: normal; font-size: 13px; font-weight: 600; color: var(--muted); line-height: 1.55; }
+.count { display: flex; align-items: center; gap: 8px; font-weight: 700; color: var(--sub); }
+.count input { width: 5.5rem; text-align: center; font-weight: 800; appearance: textfield; -moz-appearance: textfield; }
+.count input::-webkit-inner-spin-button { display: none; }
+.count button { width: 48px; min-height: 48px; padding: 0; border-radius: 12px; background: #fff; border-color: var(--line); color: var(--navy); font-size: 20px; }
+.contract { margin: 0 0 22px; padding: 18px 20px; border-radius: 18px; background: #f0fbfe; border: 1px solid rgba(24,166,200,.35); }
+.contract p { margin: 0; font-size: 14px; font-weight: 600; color: var(--sub); }
+.contract p:first-child { color: var(--navy); font-weight: 900; font-size: 15px; }
+.sum { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); margin: 16px 0 0; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+.sum div { padding: 14px 16px; border-left: 1px solid var(--line); }
+.sum div:first-child { border-left: 0; }
+.sum dt { font-size: 12px; font-weight: 800; color: var(--muted); }
+.sum dd { margin: 2px 0 0; font-size: 20px; font-weight: 900; color: var(--navy); line-height: 1.35; }
+.sum dd small { display: block; font-size: 13px; font-weight: 700; color: var(--sub); }
+.sum .total { background: var(--navy); }
+.sum .total dt, .sum .total dd small { color: #c9dbe8; } .sum .total dd { color: #fff; }
+.try { margin: 0 0 22px; padding: 14px 16px; border: 1px dashed #d9b45c; border-radius: 16px; background: #fffaf0; font-size: 13px; font-weight: 700; color: #6b4b06; }
+.try div { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.try button { min-height: 44px; padding: 0 14px; font-size: 13px; background: #fff; border-color: #ecd59b; color: #6b4b06; white-space: normal; }
+.tag { display: inline-block; margin-left: 6px; padding: 2px 8px; border-radius: 999px; background: #fff1c9; color: #6b4b06; font-size: 11px; font-weight: 800; letter-spacing: 0; vertical-align: middle; }
+.done-card { text-align: center; padding: 8px 0 4px; }
+.done-icon { width: 64px; height: 64px; margin: 0 auto 14px; border-radius: 20px; display: grid; place-items: center; background: rgba(24,168,116,.12); color: var(--green); font-size: 30px; font-weight: 900; }
+.tenant { display: inline-flex; flex-direction: column; gap: 2px; margin: 6px 0 18px; padding: 14px 26px; border-radius: 18px; border: 1px dashed rgba(24,166,200,.55); background: #f0fbfe; }
+.tenant span { font-size: 12px; font-weight: 800; color: var(--muted); }
+.tenant strong { font-size: 28px; letter-spacing: .12em; color: var(--navy); }
+.center { justify-content: center; }
+@media (max-width: 640px) {
+  .paper { padding-top: 0; }
+  .entry { margin: 0 -18px 22px; }
+  .entry button { padding: 12px 14px; min-height: 92px; } .entry button strong { font-size: 15px; } .entry button span { font-size: 12px; }
+  .plans, .sum { grid-template-columns: minmax(0,1fr); }
+  .sum div { border-left: 0; border-top: 1px solid var(--line); display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+  .sum div:first-child { border-top: 0; } .sum dd { text-align: right; }
+  .count button { width: 48px !important; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style></head><body>
+<header class="site-header">
+  <div class="nav">
+    <span class="brand"><span class="brand-mark">DX</span><span>PDF_DX</span></span>
+    <span class="nav-note">お申し込み</span>
+  </div>
+</header>
+<div class="page">
+  <p class="test-banner"><strong>テスト用ページ</strong><br>申込の流れを試すための見本です。入力した内容はどこにも送信・保存されません。決済画面、メール、テナントIDも見本で、請求は発生しません。</p>
+  <ol class="steps" id="steps" aria-label="申込の進み具合"></ol>
+
+  <main class="paper" id="paper">
+    <div class="entry" role="tablist" aria-label="お申し込みの種類">
+      <button type="button" role="tab" id="tab-new" aria-controls="view-new"><strong>はじめて申し込む</strong><span>新しい会社として登録します</span></button>
+      <button type="button" role="tab" id="tab-add" aria-controls="view-add"><strong>アカウントを追加</strong><span>すでに使っている会社はこちら</span></button>
+    </div>
+
+    <!-- 新規 -->
+    <section id="view-new" role="tabpanel" aria-labelledby="tab-new">
+      <div class="eyebrow">見積書なしですぐ始める</div>
+      <h1>PDF_DXをはじめる</h1>
+      <p class="lead">会社ごとに専用の場所（テナント）を1つ作ります。会社の誰かがすでに使っているときは「アカウントを追加」へ進んでください。</p>
+      <div class="summary" id="new-summary" role="alert" tabindex="-1" hidden></div>
+      <form id="form-new" novalidate>
+        <h2>プラン</h2>
+        <div class="plans" role="radiogroup" aria-label="プラン">
+          <label><input type="radio" name="plan" id="plan-paid" value="paid" checked><b>有料プラン</b><em>7,000円<small>（税込）／1アカウント・月</small></em><i>カード払いです。毎月自動で更新されます。</i></label>
+          <label><input type="radio" name="plan" id="plan-free" value="free"><b>無料プラン</b><em>0円</em><i>カード登録は要りません。使える範囲は調整中です。</i></label>
+        </div>
+        <div class="row" id="new-count-row">
+          <label for="new-count">購入するアカウント数</label>
+          <div class="count"><button type="button" data-step="-1" data-for="new-count" aria-label="1つ減らす">−</button><input type="number" id="new-count" min="1" max="99" step="1" value="1" inputmode="numeric"><button type="button" data-step="1" data-for="new-count" aria-label="1つ増やす">＋</button><span>アカウント</span></div>
+          <p class="estimate" id="new-estimate" aria-live="polite"></p>
+          <p class="err" id="new-count-err" hidden></p>
+        </div>
+        <h2>お客様情報</h2>
+        <div class="row"><label for="company">会社名</label><input type="text" id="company" autocomplete="organization"><p class="err" id="company-err" hidden></p></div>
+        <div class="row"><label for="person">ご担当者名</label><input type="text" id="person" autocomplete="name"><p class="err" id="person-err" hidden></p></div>
+        <div class="row"><label for="email">メールアドレス</label><input type="email" id="email" autocomplete="email" inputmode="email"><p class="hint">このアドレスが最初の管理者になります。</p><p class="err" id="email-err" hidden></p></div>
+        <div class="row"><label for="phone">電話番号<span class="optional">任意</span></label><input type="tel" id="phone" autocomplete="tel" inputmode="tel"></div>
+        <h2>規約への同意・表明</h2>
+        <label class="check"><input type="checkbox" id="agree-terms"><span>PDF_DX 利用規約（2026年10月4日更新版）に同意します。</span></label>
+        <label class="check"><input type="checkbox" id="agree-privacy"><span>PDF_DX プライバシーポリシー（2026年11月15日更新版）に同意します。</span></label>
+        <label class="check"><input type="checkbox" id="declare"><span>当社が反社会的勢力に該当しないことを表明します。</span></label>
+        <p class="err" id="consent-err" hidden></p>
+        <div class="actions"><button type="submit" class="primary">内容を確認する</button></div>
+      </form>
+    </section>
+
+    <!-- 追加 -->
+    <section id="view-add" role="tabpanel" aria-labelledby="tab-add" hidden>
+      <div class="eyebrow">今のデータはそのまま</div>
+      <h1>アカウントを追加する</h1>
+      <p class="lead">今の契約に人数を足します。会社名などの入力は要りません。</p>
+      <div class="try">試すための見本（お客様の画面には出ません）
+        <div><button type="button" data-try="100001">有料・5アカウントの会社</button><button type="button" data-try="100002">無料プランの会社</button><button type="button" data-try="999999">見つからない番号</button></div>
+      </div>
+      <div class="summary" id="add-summary" role="alert" tabindex="-1" hidden></div>
+      <form id="form-add" novalidate>
+        <h2>契約の確認</h2>
+        <div class="row"><label for="tenant">テナントID</label><input type="text" id="tenant" inputmode="numeric" maxlength="6" autocomplete="off"><p class="hint">6桁の数字です。利用開始のご案内メールに書いてあります。</p><p class="err" id="tenant-err" hidden></p></div>
+        <div class="row"><label for="admin">管理者のメールアドレス</label><input type="email" id="admin" autocomplete="email" inputmode="email"><p class="hint">ほかの会社の契約に追加してしまわないよう、登録済みの管理者かどうかを確かめます。</p><p class="err" id="admin-err" hidden></p></div>
+        <div class="actions" id="lookup-actions"><button type="submit" class="primary">契約を確認する</button></div>
+        <div id="add-detail" hidden>
+          <div class="contract" id="contract" tabindex="-1"><p id="contract-title"></p><p id="contract-text"></p></div>
+          <h2 id="add-heading">追加するアカウント数</h2>
+          <div class="row">
+            <label for="add-count" id="add-count-label">今の契約に足す数</label>
+            <div class="count"><button type="button" data-step="-1" data-for="add-count" aria-label="1つ減らす">−</button><input type="number" id="add-count" min="1" max="99" step="1" value="1" inputmode="numeric"><button type="button" data-step="1" data-for="add-count" aria-label="1つ増やす">＋</button><span>アカウント</span></div>
+            <p class="err" id="add-count-err" hidden></p>
+            <dl class="sum" id="sum" aria-live="polite"></dl>
+          </div>
+          <label class="check"><input type="checkbox" id="agree-add"><span>追加する分にも、契約中の利用規約と料金が適用されることに同意します。</span></label>
+          <p class="err" id="agree-add-err" hidden></p>
+          <div class="actions"><button type="submit" class="primary">内容を確認する</button></div>
+        </div>
+      </form>
+    </section>
+
+    <!-- 確認 -->
+    <section id="view-confirm" hidden>
+      <h1 tabindex="-1" id="confirm-title">内容のご確認</h1>
+      <p class="lead" id="confirm-lead"></p>
+      <table class="confirm-table"><tbody id="confirm-body"></tbody></table>
+      <div class="actions"><button type="button" class="secondary" id="back">入力に戻る</button><button type="button" class="primary" id="next"></button></div>
+    </section>
+
+    <!-- 決済・メール確認（見本） -->
+    <section id="view-mid" hidden>
+      <h1 tabindex="-1" id="mid-title"></h1>
+      <p class="lead" id="mid-lead"></p>
+      <table class="confirm-table" id="mid-table"><tbody id="mid-body"></tbody></table>
+      <div class="actions"><button type="button" class="secondary" id="mid-back">確認に戻る</button><button type="button" class="primary" id="mid-next"></button></div>
+    </section>
+
+    <!-- 完了 -->
+    <section id="view-done" hidden>
+      <div class="done-card">
+        <div class="done-icon" aria-hidden="true">✓</div>
+        <h1 tabindex="-1" id="done-title"></h1>
+        <p class="lead" id="done-lead"></p>
+        <div class="tenant"><span>テナントID<span class="tag">見本</span></span><strong id="done-id"></strong></div>
+      </div>
+      <div class="flow">このあとの流れ<ol id="done-next"></ol></div>
+      <div class="actions center"><button type="button" class="secondary" id="restart">最初から試す</button><button type="button" class="primary" id="try-add">この会社でアカウント追加を試す</button></div>
+    </section>
+  </main>
+
+</div>
+<footer class="footer"><div>© PDF_DX / Thinple</div></footer>
+<script>
+{
+  const $ = (id) => document.getElementById(id);
+  const UNIT = 7000, MAX = 99;
+  const yen = (n) => n.toLocaleString('ja-JP') + '円';
+  const mailOk = (v) => /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v);
+
+  // 見本の契約。本番ではサーバー側で照合する。
+  const tenants = {
+    '100001': { admin: 'admin@example.com', plan: 'paid', count: 5 },
+    '100002': { admin: 'free@example.com', plan: 'free', count: 0 }
+  };
+  let tab = 'new', found = null, order = null, lastId = null;
+
+  const val = (id) => $(id).value.trim();
+  const plan = () => $('plan-free').checked ? 'free' : 'paid';
+  function num(id) {
+    const s = val(id), n = /^\d+$/.test(s) ? Number(s) : 0;
+    return n >= 1 && n <= MAX ? n : null;
+  }
+  function setErr(id, msg) {
+    const e = $(id + '-err'), el = $(id);
+    e.textContent = msg || ''; e.hidden = !msg;
+    if (el) { el.classList.toggle('invalid', !!msg); if (msg) el.setAttribute('aria-invalid', 'true'); else el.removeAttribute('aria-invalid'); }
+    return msg ? 1 : 0;
+  }
+  function summary(id, n) {
+    const s = $(id); s.hidden = !n;
+    if (n) { s.textContent = '入力内容を確認してください（' + n + '件）。'; s.focus(); }
+    return !n;
+  }
+  function rows(body, list) {
+    body.textContent = '';
+    for (const [k, v] of list) {
+      const tr = document.createElement('tr'), th = document.createElement('th'), td = document.createElement('td');
+      th.scope = 'row'; th.textContent = k; td.textContent = v; tr.append(th, td); body.append(tr);
+    }
+  }
+
+  // 画面の切り替え
+  function drawSteps(i) {
+    const free = tab === 'new' && plan() === 'free';
+    const names = tab === 'add' ? ['契約と人数', '内容の確認', 'カード決済', '追加完了']
+      : ['お客様情報', '内容の確認', free ? 'メール認証' : 'カード決済', '利用開始'];
+    $('steps').replaceChildren(...names.map((n, k) => {
+      const li = document.createElement('li'); li.textContent = n;
+      if (k < i || i === 3) li.className = 'done';
+      if (k === i) li.setAttribute('aria-current', 'step');
+      return li;
+    }));
+  }
+  let view = 'form';
+  function show(v) {
+    view = v;
+    $('view-new').hidden = !(v === 'form' && tab === 'new');
+    $('view-add').hidden = !(v === 'form' && tab === 'add');
+    for (const x of ['confirm', 'mid', 'done']) $('view-' + x).hidden = v !== x;
+    $('paper').classList.toggle('mid-mode', v === 'confirm' || v === 'mid');
+    $('paper').classList.toggle('done-mode', v === 'done');
+    drawSteps({ form: 0, confirm: 1, mid: 2, done: 3 }[v]);
+    scrollTo(0, 0);
+    if (v !== 'form') $(v + '-title').focus({ preventScroll: true });
+  }
+  function setTab(t, focus) {
+    tab = t;
+    for (const x of ['new', 'add']) {
+      $('tab-' + x).setAttribute('aria-selected', String(x === t));
+      $('tab-' + x).tabIndex = x === t ? 0 : -1;
+    }
+    show('form');
+    if (focus) $('tab-' + t).focus({ preventScroll: true });
+  }
+  for (const x of ['new', 'add']) {
+    $('tab-' + x).addEventListener('click', () => { history.replaceState(null, '', '#' + x); setTab(x); });
+    $('tab-' + x).addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') { e.preventDefault(); setTab(tab === 'new' ? 'add' : 'new', true); }
+    });
+  }
+  addEventListener('hashchange', () => { if (['#new', '#add'].includes(location.hash)) setTab(location.hash.slice(1)); });
+
+  // 人数と金額
+  function drawNew() {
+    const paid = plan() === 'paid', n = num('new-count');
+    $('new-count-row').hidden = !paid;
+    $('new-estimate').innerHTML = n ? '月額 <strong>' + yen(n * UNIT) + '</strong>（税込・' + n + 'アカウント）' : '';
+    if (view === 'form') drawSteps(0);
+  }
+  function drawAdd() {
+    if (!found) return;
+    const n = num('add-count') || 0, was = found.count, all = was + n;
+    const cell = (t, c, cls) => '<div class="' + cls + '"><dt>' + t + '</dt><dd>' + c + '<small>月額 ' + yen(parseInt(c) * UNIT) + '</small></dd></div>';
+    $('sum').innerHTML = cell('今の契約', was + 'アカウント', '') + cell(found.plan === 'free' ? '有料にする分' : '追加する分', n + 'アカウント', '') + cell('変更後（税込）', all + 'アカウント', 'total');
+  }
+  for (const b of document.querySelectorAll('[data-step]')) b.addEventListener('click', () => {
+    const el = $(b.dataset.for);
+    el.value = Math.min(MAX, Math.max(1, (parseInt(el.value) || 0) + Number(b.dataset.step)));
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+  });
+  $('new-count').addEventListener('input', drawNew);
+  $('add-count').addEventListener('input', drawAdd);
+  $('plan-paid').addEventListener('change', drawNew);
+  $('plan-free').addEventListener('change', drawNew);
+
+  // 新規
+  $('form-new').addEventListener('submit', (e) => {
+    e.preventDefault();
+    let bad = 0;
+    const paid = plan() === 'paid', n = num('new-count');
+    bad += setErr('new-count', paid && !n ? 'アカウント数を1〜99で入力してください。' : '');
+    bad += setErr('company', val('company') ? '' : '会社名を入力してください。');
+    bad += setErr('person', val('person') ? '' : 'ご担当者名を入力してください。');
+    bad += setErr('email', !val('email') ? 'メールアドレスを入力してください。' : mailOk(val('email')) ? '' : 'メールアドレスの形式を確認してください。');
+    bad += setErr('consent', ['agree-terms', 'agree-privacy', 'declare'].every((i) => $(i).checked) ? '' : '3つの項目すべてにチェックが必要です。');
+    if (!summary('new-summary', bad)) return;
+    order = { type: 'new', plan: plan(), n: paid ? n : 0, company: val('company'), admin: val('email') };
+    rows($('confirm-body'), [
+      ['お申し込みの種類', '新規（新しいテナントを作る）'],
+      ['プラン', paid ? '有料プラン' : '無料プラン'],
+      ...(paid ? [['購入するアカウント数', n + 'アカウント'], ['月額（税込）', yen(n * UNIT)]] : []),
+      ['会社名', order.company], ['ご担当者名', val('person')], ['メールアドレス（管理者）', order.admin], ['電話番号', val('phone') || '（未記入）']
+    ]);
+    $('confirm-lead').textContent = paid ? '誤りがなければカード決済へ進んでください。' : '誤りがなければ登録してください。確認用のメールをお送りします。';
+    $('next').textContent = paid ? 'カード決済へ進む' : '無料で登録する';
+    show('confirm');
+  });
+
+  // 追加
+  function resetLookup() { found = null; $('add-detail').hidden = true; $('lookup-actions').hidden = false; }
+  $('tenant').addEventListener('input', resetLookup);
+  $('admin').addEventListener('input', resetLookup);
+  function lookup() {
+    let bad = 0;
+    const id = val('tenant'), mail = val('admin');
+    bad += setErr('tenant', /^\d{6}$/.test(id) ? '' : 'テナントIDを6桁の数字で入力してください。');
+    bad += setErr('admin', mailOk(mail) ? '' : '管理者のメールアドレスを入力してください。');
+    if (!summary('add-summary', bad)) return;
+    const t = Object.hasOwn(tenants, id) ? tenants[id] : null;
+    if (!t || t.admin.toLowerCase() !== mail.toLowerCase()) {
+      const s = $('add-summary');
+      s.textContent = 'テナントIDと管理者のメールアドレスの組み合わせが見つかりません。番号とアドレスを確かめてください。';
+      s.hidden = false; s.focus(); return;
+    }
+    found = { id, ...t };
+    const free = t.plan === 'free';
+    $('contract-title').textContent = 'テナント ' + id + ' の契約が見つかりました';
+    $('contract-text').textContent = free ? '今は無料プランです。アカウントを購入すると有料プランに切り替わります。' : '有料プラン・' + t.count + 'アカウント・月額 ' + yen(t.count * UNIT) + '（税込）';
+    $('add-heading').textContent = free ? '有料で使うアカウント数' : '追加するアカウント数';
+    $('add-count-label').textContent = free ? '有料プランで使う全員分の数' : '今の契約に足す数';
+    $('add-count').value = 1; $('agree-add').checked = false; setErr('add-count', ''); setErr('agree-add', '');
+    $('add-detail').hidden = false; $('lookup-actions').hidden = true;
+    drawAdd(); $('contract').focus();
+  }
+  $('form-add').addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!found) return lookup();
+    const n = num('add-count');
+    let bad = setErr('add-count', n ? '' : 'アカウント数を1〜99で入力してください。');
+    bad += setErr('agree-add', $('agree-add').checked ? '' : '同意のチェックが必要です。');
+    if (!summary('add-summary', bad)) return;
+    const free = found.plan === 'free';
+    order = { type: 'add', id: found.id, admin: found.admin, was: found.count, n, all: found.count + n, free };
+    rows($('confirm-body'), [
+      ['お申し込みの種類', free ? '今のテナントを有料プランに切り替え' : '今のテナントにアカウントを追加'],
+      ['テナントID', order.id], ['管理者のメールアドレス', order.admin],
+      ['今の契約', free ? '無料プラン' : order.was + 'アカウント（月額 ' + yen(order.was * UNIT) + '）'],
+      [free ? '有料にするアカウント数' : '追加するアカウント数', n + 'アカウント'],
+      ['変更後の契約', order.all + 'アカウント'], ['変更後の月額（税込）', yen(order.all * UNIT)]
+    ]);
+    $('confirm-lead').textContent = '新しいテナントは作られません。今のテナントの人数だけが変わります。';
+    $('next').textContent = 'カード決済へ進む';
+    show('confirm');
+  });
+  for (const b of document.querySelectorAll('[data-try]')) b.addEventListener('click', () => {
+    const id = b.dataset.try;
+    if (id === '100001') tenants[id].count = 5;
+    if (id === '100002') Object.assign(tenants[id], { plan: 'free', count: 0 });
+    $('tenant').value = id; $('admin').value = tenants[id]?.admin || 'admin@example.com';
+    resetLookup(); lookup();
+  });
+
+  // 確認の先
+  $('back').addEventListener('click', () => show('form'));
+  $('mid-back').addEventListener('click', () => show('confirm'));
+  $('next').addEventListener('click', () => {
+    const free = order.type === 'new' && order.plan === 'free';
+    $('mid-table').hidden = free;
+    if (free) {
+      $('mid-title').textContent = 'メールを確認してください';
+      $('mid-lead').textContent = order.admin + ' 宛ての確認メールのリンクを押すと、登録が終わる想定です（実際には送りません）。';
+      $('mid-next').textContent = 'メールのリンクを押す（見本）';
+    } else {
+      $('mid-title').textContent = 'ここでStripeの決済画面に移ります';
+      $('mid-lead').textContent = 'このテスト用ページは、決済画面にはつないでいません。決済側には次の内容を渡します。';
+      const add = order.type === 'add';
+      rows($('mid-body'), [
+        ['種類', add ? '追加（今の契約の数量を変える）' : '新規（新しい契約を作る）'],
+        ['テナントID', add ? order.id : '決済のあとに発番'],
+        ['契約アカウント数', add ? order.was + ' → ' + order.all : String(order.n)],
+        ['月額（税込）', yen((add ? order.all : order.n) * UNIT)],
+        ['メールアドレス', order.admin]
+      ]);
+      $('mid-next').textContent = '決済が済んだことにする（見本）';
+    }
+    show('mid');
+  });
+  function steps(list) { $('done-next').replaceChildren(...list.map((t) => { const li = document.createElement('li'); li.textContent = t; return li; })); }
+  $('mid-next').addEventListener('click', () => {
+    if (order.type === 'new') {
+      do { lastId = String(Math.floor(100000 + Math.random() * 900000)); } while (Object.hasOwn(tenants, lastId));
+      tenants[lastId] = { admin: order.admin, plan: order.plan, count: order.n };
+      $('done-title').textContent = '利用の準備ができました';
+      $('done-lead').textContent = order.company + ' さまの新しいテナントです。' + (order.plan === 'paid' ? '有料プランで' + order.n + 'アカウントまで使えます。' : '無料プランで使い始められます。');
+      steps(['利用開始のご案内がメールで届きます。', order.admin + ' が最初の管理者としてログインします。', '管理者が、使う人をユーザーとして追加します。']);
+    } else {
+      lastId = order.id;
+      tenants[lastId] = { admin: order.admin, plan: 'paid', count: order.all };
+      $('done-title').textContent = order.free ? '有料プランに切り替わりました' : 'アカウントを追加しました';
+      $('done-lead').textContent = order.free ? order.all + 'アカウントまで使えます。' : order.was + 'アカウントから' + order.all + 'アカウントになりました。';
+      steps(['変更内容がメールで届きます。', '管理者がいつもどおりログインし、増えた分のユーザーを追加します。', '今までのデータとユーザーは、そのまま使えます。']);
+    }
+    $('done-id').textContent = lastId;
+    show('done');
+  });
+  function clearForms() {
+    $('form-new').reset(); $('form-add').reset(); resetLookup(); order = null;
+    for (const e of document.querySelectorAll('.err, .summary')) e.hidden = true;
+    for (const e of document.querySelectorAll('.invalid')) { e.classList.remove('invalid'); e.removeAttribute('aria-invalid'); }
+    drawNew();
+  }
+  $('restart').addEventListener('click', () => { clearForms(); setTab('new'); });
+  $('try-add').addEventListener('click', () => {
+    const id = lastId; clearForms(); setTab('add');
+    $('tenant').value = id; $('admin').value = tenants[id].admin; lookup();
+  });
+
+  drawNew();
+  setTab(location.hash === '#add' ? 'add' : 'new');
+}
+</script></body></html>
