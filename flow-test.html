@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="robots" content="noindex, nofollow" />
+  <title>PDF_DX 申込の流れ テスト用ページ</title>
+  <style>
+    :root {
+      --navy: #0f2742; --cyan: #18a6c8; --cyan-dark: #0d8fb1; --green: #18a874;
+      --bg: #f5f8fb; --line: #d9e4ec; --muted: #607487; --amber: #b7791f;
+      --soft-shadow: 0 10px 30px rgba(15, 39, 66, 0.08);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; color: #17202a; background: var(--bg); line-height: 1.7;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic", "YuGothic", "Noto Sans JP", sans-serif;
+    }
+    a { color: inherit; text-decoration: none; }
+    .test-banner {
+      margin: 0; background: #fff4d6; color: #6b4b00; border-bottom: 1px solid #f0d58a;
+      text-align: center; font-size: 13px; font-weight: 700; padding: 8px 16px; line-height: 1.6;
+    }
+    .test-banner a { text-decoration: underline; text-underline-offset: 3px; }
+    .container { width: min(100% - 32px, 1080px); margin: 0 auto; }
+    header { background: #fff; border-bottom: 1px solid var(--line); }
+    .nav { height: 66px; display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--navy); font-size: 19px; }
+    .brand-mark {
+      width: 32px; height: 32px; border-radius: 10px; background: linear-gradient(135deg, var(--navy), var(--cyan));
+      display: grid; place-items: center; color: #fff; font-size: 14px; font-weight: 900;
+    }
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; min-height: 42px; padding: 0 18px;
+      border-radius: 999px; font-weight: 800; font-size: 14px; border: 1px solid transparent; white-space: nowrap;
+    }
+    .btn-primary { background: var(--cyan); color: #fff; box-shadow: 0 10px 24px rgba(24,166,200,.24); }
+    .btn-secondary { background: #fff; color: var(--navy); border-color: var(--line); }
+    .head { text-align: center; padding: 44px 0 26px; }
+    .label { color: var(--cyan-dark); font-size: 13px; font-weight: 900; letter-spacing: .08em; }
+    h1 { margin: 6px 0 0; color: var(--navy); font-size: clamp(24px, 3.4vw, 34px); line-height: 1.35; }
+    .lead { color: #53687b; margin: 12px auto 0; max-width: 720px; }
+    .legend { display: flex; gap: 14px; justify-content: center; flex-wrap: wrap; margin-top: 16px; font-size: 13px; color: var(--muted); font-weight: 700; }
+    .legend span { display: inline-flex; align-items: center; gap: 6px; }
+    .sw { width: 22px; height: 14px; border-radius: 4px; background: #fff; border: 2px solid #9fd8e8; display: inline-block; }
+    .sw.dash { border-style: dashed; border-color: #e2b25c; }
+
+    .flows { display: grid; grid-template-columns: 1.25fr 1fr; gap: 22px; align-items: start; padding-bottom: 30px; }
+    .lane { background: #fff; border: 1px solid var(--line); border-radius: 26px; padding: 22px; box-shadow: var(--soft-shadow); }
+    .lane-title { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; }
+    .lane-title b { font-size: 19px; color: var(--navy); }
+    .pill { font-size: 12px; font-weight: 900; color: #fff; background: var(--cyan); border-radius: 999px; padding: 3px 10px; }
+    .pill.add { background: var(--green); }
+    .lane.add .num { background: var(--green); }
+    .lane.add .step { border-color: #cdebdc; }
+
+    .step {
+      position: relative; display: flex; gap: 12px; align-items: flex-start;
+      background: #fff; border: 2px solid #ccecf4; border-radius: 16px; padding: 12px 14px;
+    }
+    .step.dash { border-style: dashed; border-color: #e2b25c; background: #fffdf7; }
+    .num {
+      flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; background: var(--cyan); color: #fff;
+      display: grid; place-items: center; font-weight: 900; font-size: 13px; margin-top: 1px;
+    }
+    .step b { display: block; color: var(--navy); font-size: 15px; line-height: 1.5; }
+    .step small { display: block; color: var(--muted); font-size: 12.5px; font-weight: 700; line-height: 1.55; margin-top: 2px; }
+    .who { display: inline-block; font-size: 11px; font-weight: 900; color: var(--cyan-dark); background: rgba(24,166,200,.10); border-radius: 999px; padding: 1px 8px; margin-top: 6px; }
+    .lane.add .who { color: #117a53; background: #ebfff6; }
+    .tbd { display: inline-block; font-size: 11px; font-weight: 900; color: var(--amber); background: #fff3dd; border-radius: 999px; padding: 1px 8px; margin: 6px 0 0 4px; }
+    .arrow { text-align: center; color: #9fb4c4; font-size: 18px; line-height: 1; margin: 6px 0; }
+
+    .branch { border: 1px solid var(--line); border-radius: 18px; padding: 12px; background: #f8fbfd; }
+    .branch-q { text-align: center; font-weight: 900; color: var(--navy); font-size: 14px; margin-bottom: 10px; }
+    .branch-q span { display: inline-block; background: #fff; border: 2px solid var(--cyan); border-radius: 10px; padding: 2px 12px; }
+    .branch-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .opt { background: #fff; border: 2px solid #ccecf4; border-radius: 14px; padding: 10px; font-size: 12.5px; color: var(--muted); font-weight: 700; line-height: 1.55; }
+    .opt b { display: block; color: var(--navy); font-size: 14px; margin-bottom: 2px; }
+    .opt.dash { border-style: dashed; border-color: #e2b25c; background: #fffdf7; }
+
+    .after { background: #fff; border: 1px dashed #e2b25c; border-radius: 20px; padding: 18px 20px; margin-bottom: 30px; }
+    .after h2 { margin: 0 0 8px; font-size: 17px; color: var(--navy); }
+    .after ul { margin: 0; padding-left: 20px; color: #53687b; font-size: 14px; }
+    .actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; padding: 0 0 50px; }
+    footer { background: #08192a; color: rgba(255,255,255,.62); padding: 22px 0; font-size: 13px; }
+
+    @media (max-width: 860px) {
+      .flows { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 520px) {
+      .branch-grid { grid-template-columns: 1fr; }
+      .lane { padding: 16px; border-radius: 20px; }
+      .nav .btn-secondary { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <p class="test-banner"><strong>テスト用ページ</strong>　申込の流れの見本です。正式なページではありません。<a href="lp-test.html">LPのテスト版</a>・<a href="apply-test.html">申込画面のテスト版</a></p>
+  <header>
+    <div class="container nav">
+      <a href="lp-test.html" class="brand"><span class="brand-mark">DX</span><span>PDF_DX</span></a>
+      <div>
+        <a href="lp-test.html" class="btn btn-secondary">LPへ戻る</a>
+        <a href="apply-test.html#new" class="btn btn-primary">申込画面へ</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="head">
+      <div class="label">申込の流れ（案）</div>
+      <h1>申込みは1ページ。「はじめて申し込む」と「アカウントを追加」の2つの流れ</h1>
+      <p class="lead">LPの申込ボタンから同じ申込ページを開き、最初に新規か追加かを選びます。料金は月額7,000円（税込）/1アカウントです。</p>
+      <div class="legend">
+        <span><i class="sw"></i>決まっている流れ</span>
+        <span><i class="sw dash"></i>点線＝検討中のところ</span>
+      </div>
+    </div>
+
+    <div class="flows">
+      <section class="lane new" aria-label="はじめて申し込む流れ">
+        <div class="lane-title"><span class="pill">新規</span><b>はじめて申し込む</b></div>
+
+        <div class="step"><span class="num">1</span><div><b>LPの「無料で始める」「申し込む」から申込ページへ</b><small>「はじめて申し込む」を選ぶ</small><span class="who">お客様</span></div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><span class="num">2</span><div><b>会社名・お名前・メールアドレスを入力</b><small>利用規約などに同意する</small><span class="who">お客様</span></div></div>
+        <div class="arrow">↓</div>
+        <div class="branch">
+          <div class="branch-q"><span>3　プランを選ぶ</span></div>
+          <div class="branch-grid">
+            <div class="opt dash"><b>無料プラン</b>すぐ使い始める<br><span class="tbd">使える範囲は検討中</span></div>
+            <div class="opt"><b>有料プラン</b>人数を選び、カードで決済<br>人数×7,000円（税込）</div>
+            <div class="opt dash"><b>請求書払い</b>ご相談の上で申込み<br><span class="tbd">扱いは検討中</span></div>
+          </div>
+        </div>
+        <div class="arrow">↓</div>
+        <div class="step dash"><span class="num">4</span><div><b>テナントID（6桁）を発番し、管理者アカウントを作成</b><small>準備ができたらメールでお知らせ</small><span class="who">システム</span><span class="tbd">自動化を検討中</span></div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><span class="num">5</span><div><b>管理者がログインし、使う人を招待</b><small>あとは図面のPDFを登録して使い始める</small><span class="who">お客様</span></div></div>
+      </section>
+
+      <section class="lane add" aria-label="アカウントを追加する流れ">
+        <div class="lane-title"><span class="pill add">追加</span><b>アカウントを追加</b></div>
+
+        <div class="step"><span class="num">1</span><div><b>同じ申込ページで「アカウントを追加」を選ぶ</b><small>すでに使っている会社向け</small><span class="who">お客様</span></div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><span class="num">2</span><div><b>テナントIDと、増やす人数を入力</b><small>担当者のお名前・メールアドレスも入力</small><span class="who">お客様</span></div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><span class="num">3</span><div><b>増やす人数ぶんをカードで決済</b><small>人数×7,000円（税込）</small><span class="who">お客様</span></div></div>
+        <div class="arrow">↓</div>
+        <div class="step dash"><span class="num">4</span><div><b>今のテナントの人数が増える</b><small>終わったらメールでお知らせ</small><span class="who">システム</span><span class="tbd">自動化を検討中</span></div></div>
+        <div class="arrow">↓</div>
+        <div class="step"><span class="num">5</span><div><b>管理者が新しい人を招待</b><small>同じテナントの中で使い始める</small><span class="who">お客様</span></div></div>
+      </section>
+    </div>
+
+    <section class="after" aria-label="使い始めたあと">
+      <h2>使い始めたあと（検討中）</h2>
+      <ul>
+        <li>毎月、人数の増減を請求に反映する（使っていない人は数えない）</li>
+        <li>カードの支払いができなかったときの再請求と、利用の停止</li>
+        <li>解約したときのデータの保管と削除</li>
+      </ul>
+    </section>
+
+    <div class="actions">
+      <a class="btn btn-primary" href="apply-test.html#new">はじめて申し込む（テスト）</a>
+      <a class="btn btn-secondary" href="apply-test.html#add">アカウントを追加（テスト）</a>
+      <a class="btn btn-secondary" href="lp-test.html">LPのテスト版へ</a>
+    </div>
+  </main>
+
+  <footer><div class="container">© PDF_DX / Thinple（テスト用ページ）</div></footer>
+</body>
+</html>
