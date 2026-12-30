@@ -599,7 +599,7 @@ function tip(){const c=C();
  return null}
 function fit(){const r=A.getBoundingClientRect();scale=r.width/A.offsetWidth||1}
 const show=()=>{};
-function bar(){const t=tip();$('#g-nk').textContent=P()?'練習':'本番';$('#g-nt').innerHTML=T(t?t.t:S.done?S.who==='g'?'招待された図面に|書けました。|あとは自由に触れます。':'最初の1枚に|書けました。|あとは自由に触れます。':'自由に触れます。');$('#g-help').hidden=!auto&&(!t||t.wait);$('#g-help').textContent=auto?'自動を止める':'代わりに押す';$('#g-auto').textContent=auto?'自動を止める':'自動で通して見る';
+function bar(){const t=tip();$('#g-nk').textContent=P()?'練習':'本番';$('#g-nt').innerHTML=T(t?t.t:S.done?S.who==='g'?'招待された図面に|書けました。|あとは自由に触れます。':'最初の1枚に|書けました。|あとは自由に触れます。':'自由に触れます。');$('#g-help').hidden=!!auto||!t||!!t.wait;$('#g-help').textContent='代わりに押す';$('#g-auto').textContent=auto?'自動を止める':'自動で通して見る';
  $('#g-who').innerHTML='<span>入る人</span>'+Object.entries(WHO).map(([k,n])=>`<button data-gw="${k}" aria-pressed="${k===S.who}">${n}</button>`).join('');$('#g-stg').innerHTML='<span>作る段階</span>'+Object.entries(STG).map(([k,n])=>`<button data-gs="${k}" aria-pressed="${+k===S.stg}">${n}</button>`).join('')}
 let prevKey='';
 function draw(){const f=R0.activeElement,inA=A.contains(f),id=inA&&f.id,pos=id&&'selectionStart'in f?f.selectionStart:null,cv=$('#cv'),sc=cv&&[cv.scrollLeft,cv.scrollTop],ts=A.querySelector('.toast'),key=S.scene+S.dlg+S.cur;
