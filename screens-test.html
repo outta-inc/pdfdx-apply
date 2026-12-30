@@ -1195,7 +1195,7 @@ const items = () => { const a = M.KS.filter(k => of(k).length || D.d[k] || D.f[k
 const GH = (() => { let g = {}; try { g = JSON.parse($('#gh').textContent) || {}; } catch {} const u = x => /^https:\/\/github\.com\/[\w.\-/?=&%:+]+$/.test(x || '') ? x : ''; const o = {}; for (const k of M.KS) o[k] = u(g.issues?.[k]); return { n: o, list: u(g.list), add: u(g.new), guide: u(g.guide) }; })();
 const ghOf = k => GH.n[k] || (M.IT[k] ? '' : GH.add);
 const who = b => `役割：${P[b].n}`;
-const txC = c => `【コメント】${KI[c.g]}\n${who(c.by)}\n場所：${SN[c.s]}の画面、${c.near}${c.k ? `、番号${c.k}` : ''}（${c.v ? '直した案' : '今の画面'}${c.w ? `、${c.w}` : ''}）\n\n${c.t}`;
+const txC = c => `【コメント】${KI[c.g]}\n${who(c.by)}\n場所：${SN[c.s]}の画面、${c.near}${c.k && c.near !== '番号' + c.k ? `、番号${c.k}` : ''}（${c.v ? '直した案' : '今の画面'}${c.w ? `、${c.w}` : ''}）\n\n${c.t}`;
 const txJ = (w, k) => { const o = (w === 'dv' ? D.d : D.f)[k]; return o ? `【${w === 'dv' ? '開発の判断' : '最終判断'}】${(w === 'dv' ? DS : FS)[o.a]}\n${who(w === 'dv' ? 'a' : 'y')}${o.w ? '\n\n' + o.w : ''}` : ''; };
 const txOf = r => { const [w, i] = r.split(':'); if (w === 'c') { const c = D.c.find(x => x.id === +i); return c ? txC(c) : ''; } return w === 'mv' ? `【見本に入れた】${i}　${ttl(i)}\n${who('m')}` : txJ(w, i); };
 const gb = (k, r, t = 'コピーしてGitHubに書く', c = 'db') => ghOf(k) ? `<a class="${c} gha" href="${E(ghOf(k))}" target="_blank" rel="noopener"${r ? ` data-gc="${r}"` : ''}>${t}</a>` : `<button class="${c} gha" disabled>GitHubは準備中</button>`;
@@ -1252,7 +1252,7 @@ const form = (p, c) => {
 /* 残した後に、GitHubへ送る所まで続ける */
 const sent = c => {
   const k = keyOf(c); if (!ghOf(k)) return say('下書きに残しました。GitHubは準備中です');
-  const w = document.createElement('div'); w.className = 'rvd'; w.innerHTML = `<div class="rvf" role="dialog" aria-modal="true" aria-labelledby="rvg"><h2 id="rvg">あとはGitHubに送るだけです</h2><p>押すと文をコピーして、${c.k ? `番号${c.k}の書き込み欄` : '新しい書き込みの画面'}を開きます。${c.k ? 'コメントの欄に貼り付けて送ってください。' : '「内容」の欄に貼り付け、ほかの2つを選んで送ってください。'}</p><pre class="ghp" tabindex="0">${E(txC(c))}</pre><div class="f"><button class="db" data-off>あとで</button>${gb(k, 'c:' + c.id, undefined, 'db go')}</div></div>`;
+  const w = document.createElement('div'); w.className = 'rvd'; w.innerHTML = `<div class="rvf" role="dialog" aria-modal="true" aria-labelledby="rvg"><h2 id="rvg">あとはGitHubに送るだけです</h2><p>押すと文をコピーして、${c.k ? `番号${c.k}の書き込み欄` : '新しい書き込みの画面'}を開きます。${c.k ? '<span style="display:inline-block">コメントの欄に貼り付けて送ってください。</span>' : '「内容」の欄に貼り付け、ほかの2つを選んで送ってください。'}</p><pre class="ghp" tabindex="0">${E(txC(c))}</pre><div class="f"><button class="db" data-off>あとで</button>${gb(k, 'c:' + c.id, undefined, 'db go')}</div></div>`;
   document.body.append(w);
   const off = () => { w.remove(); document.removeEventListener('keydown', esc, true); $('[data-add]').focus(); };
   const esc = e => { if (e.key === 'Escape') { e.stopPropagation(); off(); } else if (e.key === 'Tab') { const f = $$('pre,button,a', w); if (e.shiftKey && document.activeElement === f[0]) { e.preventDefault(); f.at(-1).focus(); } else if (!e.shiftKey && document.activeElement === f.at(-1)) { e.preventDefault(); f[0].focus(); } } };
