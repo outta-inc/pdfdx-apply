@@ -381,6 +381,9 @@ a.gha{text-decoration:none;display:inline-flex;align-items:center}a.lk0.gha{text
 .gn b{flex:none;color:var(--ac)}.gn p{flex:1;font-size:16px;line-height:1.4;word-break:keep-all;overflow-wrap:anywhere;line-break:strict}
 .app .pin.f{background:#6b3fa0}
 .pgs{grid-template-columns:repeat(7,minmax(0,1fr))!important}
+.xw.gg.xwd .xc{display:grid;grid-template-columns:auto minmax(0,1fr);grid-template-rows:auto auto auto minmax(0,1fr)}
+.xw.gg.xwd .xc>.xb:first-child,.xw.gg.xwd #gbx,.xw.gg.xwd .stage{grid-column:1/-1}.xw.gg.xwd .xb.x2{border-bottom:0;padding:8px 14px 0}
+.xw.gg.xwd .stage{padding-block:16px;overflow:auto}.xw.gg .gb{padding-bottom:8px}
 </style>
 </head>
 <body>
@@ -776,7 +779,7 @@ const say=()=>{const c=l=>N().filter(x=>x.lv===l&&(v===2||!x.a)).length,z=scr===
  phr($('#say'));$('#pins').textContent=pins?'印を隠す':'印を出す';
  $$('#seg button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v));$$('#scr button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.go===scr))};
 const stage=$('#stage'),win=$('#win'),frame=$('#frame'),root=$('#m-see');
-const fitS=()=>Math.max(.2,Math.min(1,(stage.clientWidth-32)/W)),sc=()=>man||fitS();
+const fitS=()=>Math.max(.2,Math.min(1,(stage.clientWidth-32)/W,scr==='G'&&v===2&&wide?Math.max(.7,(stage.clientHeight-32)/760):1)),sc=()=>man||fitS();
 const fit=()=>{const s=sc();app.style.width=frame.style.width=W+'px';app.classList.toggle('nw',W<1400);frame.style.transform=`scale(${s})`;win.style.width=W*s+'px';win.style.height=frame.offsetHeight*s+'px';$('#pct').textContent=Math.round(s*100)+'%'};
 const setS=(n,fx,fy)=>{fx??=(stage.scrollLeft+stage.clientWidth/2-16)/(W*sc());fy??=(stage.scrollTop+stage.clientHeight/2-16)/(frame.offsetHeight*sc());man=n<=fitS()+.01?0:Math.min(1.5,n);fit();stage.scrollLeft=W*sc()*fx+16-stage.clientWidth/2;stage.scrollTop=frame.offsetHeight*sc()*fy+16-stage.clientHeight/2};
 $('.zm').onclick=e=>{const b=e.target.closest('[data-z]');if(b)setS(+b.dataset.z?sc()+b.dataset.z*.15:0)};
